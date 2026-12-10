@@ -107,8 +107,8 @@
               <input id="yield" type="number" min="1" step="1" value="35" oninput="calc()">
             </div>
             <div>
-              <label for="waste">פחת / אובדן (%)</label>
-              <input id="waste" type="number" min="0" step="1" value="5" oninput="calc()">
+              <label for="waste">יחידות פחת במנה (נשברו, נפסלו)</label>
+              <input id="waste" type="number" min="0" step="1" value="0" oninput="calc()">
             </div>
           </div>
         </div>
@@ -366,9 +366,9 @@ function roundUp(x, step){
 
 /* ---------- חישוב המוצר ---------- */
 function calc(){
-  const yieldN = Math.max(1, num('yield'));
-  const waste = num('waste') / 100;
-  const materials = ingredientCost() * (1 + waste);
+  const wasteUnits = Math.max(0, num('waste'));
+  const yieldN = Math.max(1, num('yield') - wasteUnits);
+  const materials = ingredientCost();
   const labor = (num('mins') / 60) * num('wage');
   const overhead = (materials + labor) * (num('overhead') / 100);
   const batchCost = materials + labor + overhead;
