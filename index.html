@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>מחשבון תמחור - מוצרי אפייה בריאים</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#5b8c5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מחשבון תמחור">
 <meta name="description" content="מחשבון תמחור בעברית למוצרי אפייה בריאים. מחשבים עלות ייצור ליחידה לפי מרכיבים, שכר שעתי וחשמל ומים, שומרים מוצרים, ומרכיבים מארזים מכמה מוצרים ואריזה עם מחיר מכירה.">
 <style>
   :root{--bg:#faf7f2;--card:#fff;--ink:#2d2a26;--muted:#7a736a;--accent:#5b8c5a;--accent-2:#e7f0e5;--line:#e6e0d6;--warn:#b5523b}
@@ -296,7 +303,10 @@
 </div>
 
 <script>
-const fmt = n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '-';
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+const fmt =n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '-';
 const num = id => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
