@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון תמחור - מוצרי אפייה בריאים</title>
+<meta name="description" content="מחשבון תמחור בעברית למוצרי אפייה בריאים. מחשבים עלות ייצור ליחידה לפי מרכיבים, שכר שעתי וחשמל ומים, שומרים מוצרים, ומרכיבים מארזים מכמה מוצרים ואריזה עם מחיר מכירה.">
+<style>
+  :root{--bg:#faf7f2;--card:#fff;--ink:#2d2a26;--muted:#7a736a;--accent:#5b8c5a;--accent-2:#e7f0e5;--line:#e6e0d6;--warn:#b5523b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 14px 40px}
+  h1{font-size:1.5rem;margin:0 0 14px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){.grid{grid-template-columns:1.25fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card+.card{margin-top:16px}
+  h2{font-size:1.05rem;margin:0 0 12px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--accent-2);border-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .ing{display:grid;grid-template-columns:1.5fr .8fr .8fr .8fr .9fr auto;gap:6px;align-items:end;margin-bottom:8px}
+  .ing input,.ing select{padding:7px 8px}
+  .ing.head{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .brow{display:grid;grid-template-columns:1.6fr .8fr .8fr auto;gap:6px;align-items:end;margin-bottom:8px}
+  .brow input,.brow select{padding:7px 8px}
+  .pcost{font-size:.9rem;color:var(--muted);padding-bottom:9px;white-space:nowrap}
+  .del{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;color:var(--muted);font:inherit}
+  .del:hover{color:var(--warn);border-color:var(--warn)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn.small{padding:5px 10px;font-size:.85rem}
+  .btn.danger{background:#fff;color:var(--warn);border:1px solid var(--warn)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .big{font-size:2rem;font-weight:700;color:var(--accent);margin:4px 0 2px}
+  .lbl{font-size:.85rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td,th{padding:7px 4px;border-bottom:1px dashed var(--line);text-align:right}
+  th{font-size:.82rem;color:var(--muted);font-weight:600}
+  .tblc th,.tblc td.num{text-align:center}
+  td.num,th.num{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .calc-table td:last-child{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.tot td{font-weight:700;border-bottom:0;padding-top:10px}
+  .warn{color:var(--warn);font-size:.88rem;margin-top:8px;min-height:1em}
+  .check{display:flex;align-items:center;gap:8px;font-size:.9rem;margin:8px 0 0}
+  .check input{width:auto}
+  .status{font-size:.88rem;color:var(--accent);min-height:1.2em;margin-top:6px}
+  .empty{color:var(--muted);text-align:center;padding:24px 8px}
+  .scroll{overflow-x:auto}
+  .hidden{display:none}
+  .name{font-weight:600}
+  .sect{margin-top:14px;font-weight:600}
+  @media(max-width:560px){
+    .wrap{padding:14px 8px 32px}
+    h1{font-size:1.25rem}
+    .card{padding:12px}
+    .row{gap:8px}
+    .ing{grid-template-columns:1.3fr .8fr .7fr .8fr .8fr 26px;gap:4px}
+    .ing input,.ing select{padding:6px 4px;font-size:.85rem;min-width:0}
+    .ing.head{font-size:.7rem;gap:4px;line-height:1.2}
+    .brow{grid-template-columns:1.3fr .8fr .8fr 26px;gap:4px}
+    .brow input,.brow select{padding:6px 4px;font-size:.85rem;min-width:0}
+    .del{padding:4px 0;width:26px}
+    td,th{padding:6px 2px;font-size:.85rem}
+    .btns .btn{flex:1 1 auto}
+    .tab{padding:8px 6px;font-size:.82rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מחשבון תמחור - מוצרי אפייה בריאים</h1>
+  <p class="sub">השיטה והערכים לפי הגיליון 'מחירון': שכר שעתי 85 ₪, חשמל ומים 15% מעלות החומרים והעבודה, ורווח 40% שמוסף על העלות.</p>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-calc" onclick="switchTab('calc')">מחשבון</button>
+    <button class="tab" id="tab-list" onclick="switchTab('list')">מוצרים ומחירים<span id="count" class="hidden">0</span></button>
+    <button class="tab" id="tab-bundle" onclick="switchTab('bundle')">מארזים</button>
+    <button class="tab" id="tab-pack" onclick="switchTab('pack')">אריזות</button>
+  </div>
+
+  <!-- לשונית המחשבון -->
+  <div id="view-calc">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. פרטי המוצר</h2>
+          <label for="pname">שם המוצר</label>
+          <input id="pname" value="עוגיות שיבולת שועל ודבש" oninput="calc()">
+          <div class="row" style="margin-top:10px">
+            <div>
+              <label for="yield">כמות יחידות שיוצאות מהמנה</label>
+              <input id="yield" type="number" min="1" step="1" value="35" oninput="calc()">
+            </div>
+            <div>
+              <label for="waste">פחת / אובדן (%)</label>
+              <input id="waste" type="number" min="0" step="1" value="5" oninput="calc()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. מרכיבים למנה</h2>
+          <div class="ingwrap">
+          <div class="ing head">
+            <div>מרכיב</div><div>כמות שימוש</div><div>יחידה</div><div>מחיר האריזה (₪)</div><div>כמות באריזה</div><div></div>
+          </div>
+          <div id="ings"></div>
+          </div>
+          <div class="btns">
+            <button class="btn ghost" onclick="addIng();calc()">+ הוספת מרכיב</button>
+          </div>
+          <p class="hint">המחשב מחשב את העלות לפי כמות השימוש חלקי כמות האריזה, כפול מחיר האריזה. דוגמאות:</p>
+          <p class="hint">• דבש: 60 גרם מתוך אריזה של 500 גרם שעלתה 45 ₪, כלומר 5.40 ₪.</p>
+          <p class="hint">• ביצים: 2 יחידות מתוך אריזה של 12 שעלתה 20 ₪, כלומר 3.33 ₪.</p>
+          <p class="hint">• מים או חלב בליטרים: בוחרים מ״ל ומזינים את גודל הבקבוק במ״ל.</p>
+        </div>
+
+        <div class="card">
+          <h2>3. עבודה, חשמל ומים</h2>
+          <div class="row">
+            <div>
+              <label for="mins">זמן עבודה למנה (דקות)</label>
+              <input id="mins" type="number" min="0" step="1" value="45" oninput="calc()">
+            </div>
+            <div>
+              <label for="wage">שכר שעתי (₪)</label>
+              <input id="wage" type="number" min="0" step="1" value="85" oninput="calc()">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="overhead">חשמל ומים (% מעלות החומרים והעבודה)</label>
+              <input id="overhead" type="number" min="0" step="1" value="15" oninput="calc()">
+            </div>
+            <div>
+              <label for="margin">רווח רצוי (% שמוסף על העלות)</label>
+              <input id="margin" type="number" min="0" step="1" value="40" oninput="calc()">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="round">עיגול המחיר</label>
+              <select id="round" onchange="calc();bcalc()">
+                <option value="none">ללא עיגול</option>
+                <option value="0.5" selected>לחצי ש״ח הבא</option>
+                <option value="1">לש״ח השלם הבא</option>
+                <option value="5">ל-5 ש״ח הבא</option>
+              </select>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="remember" onchange="saveSettings()"> זכרו את ההגדרות הכלליות (שכר, חשמל ומים, רווח, עיגול) בדפדפן הזה</label>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="position:sticky;top:10px">
+          <h2>תוצאות</h2>
+          <div class="lbl">מחיר מכירה ליחידה</div>
+          <div class="big" id="final">-</div>
+          <div class="warn" id="warn"></div>
+
+          <table class="calc-table" style="margin-top:12px">
+            <tr><td>חומרים ליחידה (כולל פחת)</td><td id="r-ing">-</td></tr>
+            <tr><td>עבודה ליחידה</td><td id="r-labor">-</td></tr>
+            <tr><td>חשמל ומים ליחידה</td><td id="r-fixed">-</td></tr>
+            <tr class="tot"><td>עלות ייצור ליחידה</td><td id="r-cost">-</td></tr>
+            <tr><td>עלות למנה שלמה</td><td id="r-batch">-</td></tr>
+          </table>
+          <p class="hint">המחיר הוא עלות ייצור ליחידה כפול (1 + אחוז הרווח). לדוגמה: עלות 10 ₪ ורווח 40% נותנים מחיר 14 ₪.</p>
+
+          <div class="btns">
+            <button class="btn" id="savebtn" onclick="saveProduct()">שמירת המוצר ברשימה</button>
+            <button class="btn ghost" onclick="copyResult()">העתקת סיכום</button>
+            <button class="btn danger" id="clearbtn" onclick="clearForm()">ניקוי נתונים</button>
+          </div>
+          <div class="status" id="savestatus"></div>
+          <p class="hint" id="copied"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- לשונית מוצרים ומחירים -->
+  <div id="view-list" class="hidden">
+    <div class="card tblc">
+      <h2>המוצרים ששמרתם</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>מוצר</th>
+              <th class="num">עלות ייצור ליחידה</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="plist"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty">עדיין לא שמרתם מוצרים. מזינים נתונים בלשונית המחשבון ולוחצים על "שמירת המוצר ברשימה".</div>
+      <p class="hint" id="storenote"></p>
+      <div class="btns">
+        <button class="btn ghost" onclick="switchTab('calc')">חזרה למחשבון</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- לשונית מארזים -->
+  <div id="view-bundle" class="hidden">
+    <div class="card">
+      <h2>הרכבת מארז</h2>
+      <label for="bname">שם המארז</label>
+      <input id="bname" placeholder="למשל: מארז מעורב קטן" oninput="bcalc()">
+
+      <div class="sect">מוצרים במארז</div>
+      <div class="brow" style="font-size:.78rem;color:var(--muted);margin:8px 0 6px">
+        <div>מוצר מהרשימה</div><div>כמות במארז</div><div>עלות ליחידה</div><div></div>
+      </div>
+      <div id="brows"></div>
+      <div class="btns">
+        <button class="btn ghost" onclick="addBRow();bcalc()">+ הוספת מוצר למארז</button>
+      </div>
+      <p class="hint">בוחרים מוצר מהרשימה ומזינים כמה יחידות ממנו נכנסות למארז. העלות ליחידה נלקחת מהמוצר השמור.</p>
+
+      <div class="sect">אריזה</div>
+      <div class="row" style="margin-top:8px">
+        <div>
+          <label for="bpack">אריזה מהרשימה</label>
+          <select id="bpack" onchange="bcalc()"><option value="">-</option></select>
+        </div>
+        <div>
+          <label for="bprofit">רווח רצוי (%)</label>
+          <input id="bprofit" type="number" min="0" step="1" value="40" oninput="bcalc()">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="bpackmark" onchange="bcalc()"> להוסיף רווח גם על האריזה</label>
+      <p class="hint">בלי הסימון, האריזה נמכרת לפי עלות בלבד. עם הסימון, גם עליה מוסף אותו אחוז רווח.</p>
+    </div>
+
+    <div class="card">
+      <h2>תוצאות המארז</h2>
+      <table class="calc-table">
+        <tr><td>עלות המוצרים במארז</td><td id="b-items">-</td></tr>
+        <tr><td>אריזה</td><td id="b-pack">-</td></tr>
+        <tr class="tot"><td>עלות המארז</td><td id="b-cost">-</td></tr>
+      </table>
+      <div class="lbl" style="margin-top:12px">מחיר מכירה למארז</div>
+      <div class="big" id="b-price">-</div>
+      <div class="btns">
+        <button class="btn" id="bsavebtn" onclick="saveBundle()" disabled>שמירת המארז</button>
+        <button class="btn danger" onclick="clearBundle()">ניקוי מארז</button>
+      </div>
+      <div class="status" id="bstatus"></div>
+    </div>
+
+    <div class="card tblc">
+      <h2>המארזים ששמרתם</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>מארז</th><th class="num">עלות המארז</th><th class="num">מחיר מכירה</th><th></th></tr>
+          </thead>
+          <tbody id="blist"></tbody>
+        </table>
+      </div>
+      <div id="bempty" class="empty">עדיין לא שמרתם מארזים.</div>
+    </div>
+  </div>
+
+  <!-- לשונית אריזות -->
+  <div id="view-pack" class="hidden">
+    <div class="card tblc">
+      <h2>אריזות</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>שם האריזה</th><th class="num">מחיר (₪)</th><th></th></tr>
+          </thead>
+          <tbody id="packlist"></tbody>
+        </table>
+      </div>
+      <div class="btns">
+        <button class="btn ghost" onclick="addPack()">+ הוספת אריזה</button>
+      </div>
+      <p class="hint">מחיר האריזה מזינים לכל מארז. האריזות האלה מופיעות בלשונית "מארזים" לבחירה.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '-';
+const num = id => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const FIELDS = ['pname','yield','waste','mins','wage','overhead','margin','round'];
+const GENERAL = ['wage','overhead','margin','round'];
+// [שם, כמות שימוש במתכון, מחיר האריזה ששולם, כמות באריזה, יחידה]
+const DEFAULT_INGS = [
+  ['שיבולת שועל דקה', 150, 8, 1000, 'g'],
+  ['קמח כוסמין מלא', 100, 14, 1000, 'g'],
+  ['דבש', 60, 45, 500, 'g'],
+  ['שמן קוקוס', 60, 40, 1000, 'ml'],
+  ['שוקולד מריר 70%', 80, 60, 1000, 'g'],
+  ['ביצה', 2, 20, 12, 'unit']
+];
+const UNITS = [['g','גרם'],['ml','מ״ל'],['unit','יחידות']];
+
+let products = [];
+let packaging = [];
+let bundles = [];
+let lastResult = null;
+let bLast = null;
+let pendingDelete = -1;
+let pendingBDelete = -1;
+let memOnly = false;
+
+/* ---------- מרכיבים ---------- */
+function addIng(name='', qty='', price='', pack='', unit='g'){
+  const d = document.createElement('div');
+  d.className = 'ing';
+  const opts = UNITS.map(([v,t]) => `<option value="${v}"${v===unit?' selected':''}>${t}</option>`).join('');
+  d.innerHTML = `
+    <input placeholder="שם" value="${esc(name)}" oninput="calc()">
+    <input type="number" min="0" step="0.01" placeholder="כמות שימוש" value="${esc(qty)}" oninput="calc()">
+    <select onchange="calc()">${opts}</select>
+    <input type="number" min="0" step="0.01" placeholder="מחיר" value="${esc(price)}" oninput="calc()">
+    <input type="number" min="0" step="0.01" placeholder="כמות באריזה" value="${esc(pack)}" oninput="calc()">
+    <button class="del" title="מחיקה" onclick="this.parentElement.remove();calc()">✕</button>`;
+  document.getElementById('ings').appendChild(d);
+}
+function ingredientCost(){
+  let total = 0;
+  document.querySelectorAll('#ings .ing').forEach(row => {
+    const [, q, , p, pk] = row.querySelectorAll('input,select');
+    const qty = parseFloat(q.value) || 0;
+    const price = parseFloat(p.value) || 0;
+    const pack = parseFloat(pk.value) || 0;
+    if (pack > 0) total += (qty / pack) * price;
+  });
+  return total;
+}
+
+/* ---------- עיגול ---------- */
+function roundUp(x, step){
+  if (step === 'none') return x;
+  const s = parseFloat(step);
+  return Math.ceil(x / s - 1e-9) * s;
+}
+
+/* ---------- חישוב המוצר ---------- */
+function calc(){
+  const yieldN = Math.max(1, num('yield'));
+  const waste = num('waste') / 100;
+  const materials = ingredientCost() * (1 + waste);
+  const labor = (num('mins') / 60) * num('wage');
+  const overhead = (materials + labor) * (num('overhead') / 100);
+  const batchCost = materials + labor + overhead;
+  const unitCost = batchCost / yieldN;
+  const unitPrice = roundUp(unitCost * (1 + num('margin') / 100), document.getElementById('round').value);
+
+  document.getElementById('final').textContent = fmt(unitPrice);
+  document.getElementById('r-ing').textContent = fmt(materials / yieldN);
+  document.getElementById('r-labor').textContent = fmt(labor / yieldN);
+  document.getElementById('r-fixed').textContent = fmt(overhead / yieldN);
+  document.getElementById('r-cost').textContent = fmt(unitCost);
+  document.getElementById('r-batch').textContent = fmt(batchCost);
+
+  lastResult = isFinite(unitPrice) && unitPrice > 0 ? { unitCost, final: unitPrice } : null;
+  document.getElementById('savebtn').disabled = !lastResult;
+  saveSettings();
+}
+
+/* ---------- שמירה ואחזור מוצר ---------- */
+function collectState(){
+  const s = {};
+  FIELDS.forEach(id => s[id] = document.getElementById(id).value);
+  s.ings = [...document.querySelectorAll('#ings .ing')].map(r => {
+    const [a, b, c, d, e] = r.querySelectorAll('input,select');
+    return [a.value, b.value, c.value, d.value, e.value];
+  });
+  return s;
+}
+function applyState(s){
+  FIELDS.forEach(id => { if (s[id] !== undefined) document.getElementById(id).value = s[id]; });
+  document.getElementById('ings').innerHTML = '';
+  (s.ings || []).forEach(r => {
+    // מוצרים ישנים נשמרו עם מחיר לק״ג בלבד: מתייחסים לזה כאריזה של 1000 גרם
+    if (r.length === 3) addIng(r[0], r[1], r[2], 1000, 'g');
+    else addIng(r[0], r[1], r[2], r[3], r[4]);
+  });
+}
+function persist(){
+  try { localStorage.setItem('pricing-products-v1', JSON.stringify(products)); }
+  catch(e){ memOnly = true; }
+}
+function loadProducts(){
+  try {
+    const raw = localStorage.getItem('pricing-products-v1');
+    products = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(products)) products = [];
+  } catch(e){ products = []; memOnly = true; }
+}
+function saveProduct(){
+  if (!lastResult) return;
+  const state = collectState();
+  const name = (state.pname || '').trim() || 'ללא שם';
+  const item = { name, state, res: lastResult, savedAt: new Date().toISOString() };
+  const idx = products.findIndex(p => p.name === name);
+  let verb = 'נוסף';
+  if (idx >= 0) { products[idx] = item; verb = 'עודכן'; } else products.push(item);
+  persist();
+  renderList();
+  document.getElementById('savestatus').textContent =
+    `${verb}: ${name} (עלות ייצור ליחידה ${fmt(lastResult.unitCost)})` + (memOnly ? ' - הדפדפן לא מאפשר שמירה, הרשימה תישמר רק עד סגירת הדף' : '');
+}
+function editProduct(i){
+  applyState(products[i].state);
+  calc();
+  switchTab('calc');
+  document.getElementById('savestatus').textContent = `נטען לעריכה: ${products[i].name}. שמירה תעדכן את המוצר ברשימה.`;
+}
+function deleteProduct(i){
+  if (pendingDelete !== i) { pendingDelete = i; renderList(); return; }
+  products.splice(i, 1);
+  pendingDelete = -1;
+  persist();
+  renderList();
+}
+function renderList(){
+  document.getElementById('count').textContent = products.length;
+  document.getElementById('empty').classList.toggle('hidden', products.length > 0);
+  document.getElementById('plist').innerHTML = products.map((p, i) => `
+    <tr>
+      <td class="name">${esc(p.name)}</td>
+      <td class="num">${fmt(p.res.unitCost)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost small" onclick="editProduct(${i})">עריכה</button>
+        <button class="btn danger small" onclick="deleteProduct(${i})">${pendingDelete === i ? 'לחצו שוב לאישור' : 'מחיקה'}</button>
+      </td>
+    </tr>`).join('');
+  document.getElementById('storenote').textContent = memOnly
+    ? 'שימו לב: הדפדפן לא מאפשר שמירה קבועה, ולכן הרשימה תיעלם בסגירת הדף.'
+    : 'הרשימה נשמרת בדפדפן הזה בלבד ואינה מסתנכרנת למכשירים אחרים.';
+}
+
+/* ---------- אריזות ---------- */
+function loadPacks(){
+  try { packaging = JSON.parse(localStorage.getItem('pricing-packs-v1') || '[]'); if (!Array.isArray(packaging)) packaging = []; }
+  catch(e){ packaging = []; }
+}
+function savePacks(){
+  try { localStorage.setItem('pricing-packs-v1', JSON.stringify(packaging)); } catch(e){}
+}
+function fillBPack(){
+  const sel = document.getElementById('bpack');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-</option>' + packaging.map((p, i) => `<option value="${i}">${esc(p.name)} (${esc(p.price)} ₪)</option>`).join('');
+  sel.value = prev;
+}
+function renderPacks(){
+  document.getElementById('packlist').innerHTML = packaging.map((p, i) => `
+    <tr>
+      <td><input placeholder="שם האריזה" value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)"></td>
+      <td class="num"><input type="number" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" style="text-align:center"></td>
+      <td><button class="del" onclick="removePack(${i})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="3" class="empty">אין אריזות</td></tr>';
+  fillBPack();
+}
+function addPack(){ packaging.push({ name: '', price: '' }); savePacks(); renderPacks(); }
+function updatePack(i, k, v){ packaging[i][k] = v; savePacks(); fillBPack(); bcalc(); }
+function removePack(i){ packaging.splice(i, 1); savePacks(); renderPacks(); bcalc(); }
+
+/* ---------- הרכבת מארז ---------- */
+function bOpts(name){
+  return ['<option value="">בחרו מוצר</option>'].concat(products.map(p => `<option value="${esc(p.name)}"${p.name === name ? ' selected' : ''}>${esc(p.name)}</option>`)).join('');
+}
+function addBRow(name='', qty=''){
+  const d = document.createElement('div');
+  d.className = 'brow';
+  d.innerHTML = `
+    <select onchange="bcalc()">${bOpts(name)}</select>
+    <input type="number" min="0" step="1" placeholder="כמות במארז" value="${esc(qty)}" oninput="bcalc()">
+    <span class="pcost"></span>
+    <button class="del" title="מחיקה" onclick="this.parentElement.remove();bcalc()">✕</button>`;
+  document.getElementById('brows').appendChild(d);
+}
+function bcalc(){
+  let itemsCost = 0;
+  document.querySelectorAll('#brows .brow').forEach(r => {
+    const sel = r.querySelector('select');
+    const q = r.querySelector('input');
+    const span = r.querySelector('.pcost');
+    const prod = products.find(p => p.name === sel.value);
+    const unit = prod ? (parseFloat(prod.res.unitCost) || 0) : 0;
+    span.textContent = prod ? fmt(unit) : '-';
+    itemsCost += (parseFloat(q.value) || 0) * unit;
+  });
+  const pi = document.getElementById('bpack').value;
+  const pk = pi === '' ? undefined : packaging[+pi];
+  const pkg = pk ? (parseFloat(pk.price) || 0) : 0;
+  const profit = num('bprofit') / 100;
+  const markPkg = document.getElementById('bpackmark').checked;
+  const cost = itemsCost + pkg;
+  const price = roundUp(itemsCost * (1 + profit) + (markPkg ? pkg * (1 + profit) : pkg), document.getElementById('round').value);
+
+  document.getElementById('b-items').textContent = fmt(itemsCost);
+  document.getElementById('b-pack').textContent = fmt(pkg);
+  document.getElementById('b-cost').textContent = fmt(cost);
+  document.getElementById('b-price').textContent = fmt(price);
+  bLast = isFinite(price) && price > 0 ? { items: itemsCost, pack: pkg, cost, price } : null;
+  document.getElementById('bsavebtn').disabled = !bLast;
+}
+function bundleState(){
+  return {
+    bname: document.getElementById('bname').value,
+    rows: [...document.querySelectorAll('#brows .brow')].map(r => [r.querySelector('select').value, r.querySelector('input').value]),
+    pack: document.getElementById('bpack').value,
+    mark: document.getElementById('bpackmark').checked,
+    profit: document.getElementById('bprofit').value
+  };
+}
+function applyBundle(s){
+  document.getElementById('bname').value = s.bname || '';
+  document.getElementById('brows').innerHTML = '';
+  (s.rows || []).forEach(r => addBRow(r[0], r[1]));
+  fillBPack();
+  document.getElementById('bpack').value = s.pack || '';
+  document.getElementById('bpackmark').checked = !!s.mark;
+  document.getElementById('bprofit').value = s.profit !== undefined ? s.profit : 40;
+  bcalc();
+}
+function clearBundle(){
+  applyBundle({ bname: '', rows: [], pack: '', mark: false, profit: 40 });
+  addBRow();
+  bcalc();
+  document.getElementById('bstatus').textContent = '';
+}
+function persistBundles(){
+  try { localStorage.setItem('pricing-bundles-v1', JSON.stringify(bundles)); } catch(e){}
+}
+function loadBundles(){
+  try { bundles = JSON.parse(localStorage.getItem('pricing-bundles-v1') || '[]'); if (!Array.isArray(bundles)) bundles = []; }
+  catch(e){ bundles = []; }
+}
+function saveBundle(){
+  if (!bLast) return;
+  const name = (document.getElementById('bname').value || '').trim() || 'ללא שם';
+  const item = { name, state: bundleState(), res: bLast };
+  const idx = bundles.findIndex(b => b.name === name);
+  let verb = 'נוסף';
+  if (idx >= 0) { bundles[idx] = item; verb = 'עודכן'; } else bundles.push(item);
+  persistBundles();
+  renderBundles();
+  document.getElementById('bstatus').textContent = `${verb}: ${name} (מחיר מכירה ${fmt(bLast.price)})`;
+}
+function editBundle(i){
+  applyBundle(bundles[i].state);
+  document.getElementById('bstatus').textContent = `נטען לעריכה: ${bundles[i].name}.`;
+}
+function deleteBundle(i){
+  if (pendingBDelete !== i) { pendingBDelete = i; renderBundles(); return; }
+  bundles.splice(i, 1);
+  pendingBDelete = -1;
+  persistBundles();
+  renderBundles();
+}
+function renderBundles(){
+  document.getElementById('bempty').classList.toggle('hidden', bundles.length > 0);
+  document.getElementById('blist').innerHTML = bundles.map((b, i) => `
+    <tr>
+      <td class="name">${esc(b.name)}</td>
+      <td class="num">${fmt(b.res.cost)}</td>
+      <td class="num"><strong>${fmt(b.res.price)}</strong></td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost small" onclick="editBundle(${i})">עריכה</button>
+        <button class="btn danger small" onclick="deleteBundle(${i})">${pendingBDelete === i ? 'לחצו שוב לאישור' : 'מחיקה'}</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* ---------- הגדרות כלליות ---------- */
+function saveSettings(){
+  try {
+    if (!document.getElementById('remember').checked) { localStorage.removeItem('pricing-calc-settings-v1'); return; }
+    const s = {};
+    GENERAL.forEach(id => s[id] = document.getElementById(id).value);
+    localStorage.setItem('pricing-calc-settings-v1', JSON.stringify(s));
+  } catch(e) {}
+}
+function loadSettings(){
+  try {
+    const raw = localStorage.getItem('pricing-calc-settings-v1');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    GENERAL.forEach(id => { if (s[id] !== undefined) document.getElementById(id).value = s[id]; });
+    document.getElementById('remember').checked = true;
+  } catch(e) {}
+}
+
+/* ---------- ניווט והעתקה ---------- */
+function switchTab(t){
+  ['calc','list','bundle','pack'].forEach(k => {
+    document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
+    document.getElementById('tab-' + k).classList.toggle('on', k === t);
+  });
+  if (t === 'list') { pendingDelete = -1; renderList(); }
+  if (t === 'bundle') { pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
+  if (t === 'pack') renderPacks();
+}
+function copyResult(){
+  const lines = [
+    `מחשבון תמחור: ${document.getElementById('pname').value}`,
+    `מחיר מכירה ליחידה: ${document.getElementById('final').textContent}`,
+    `עלות ייצור ליחידה: ${document.getElementById('r-cost').textContent}`
+  ].join('\n');
+  const done = () => document.getElementById('copied').textContent = 'הועתק';
+  const fail = () => document.getElementById('copied').textContent = 'לא ניתן להעתיק. סמנו את הטקסט ידנית.';
+  try { navigator.clipboard.writeText(lines).then(done, fail); } catch(e){ fail(); }
+}
+
+/* ---------- ניקוי הטופס ---------- */
+let clearArmed = false, clearTimer = null;
+function clearForm(){
+  const btn = document.getElementById('clearbtn');
+  if (!clearArmed) {
+    clearArmed = true;
+    btn.textContent = 'לחצו שוב לאישור ניקוי';
+    clearTimeout(clearTimer);
+    clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = 'ניקוי נתונים'; }, 4000);
+    return;
+  }
+  clearArmed = false;
+  clearTimeout(clearTimer);
+  btn.textContent = 'ניקוי נתונים';
+  ['pname','yield','waste','mins'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ings').innerHTML = '';
+  addIng();
+  document.getElementById('savestatus').textContent = 'נתוני המוצר נוקו. ההגדרות הכלליות והמוצרים השמורים לא השתנו.';
+  calc();
+}
+
+/* ---------- אתחול ---------- */
+DEFAULT_INGS.forEach(r => addIng(r[0], r[1], r[2], r[3], r[4]));
+loadSettings();
+loadProducts();
+loadPacks();
+loadBundles();
+calc();
+renderList();
+renderPacks();
+renderBundles();
+addBRow();
+bcalc();
+</script>
+</body>
+</html>
