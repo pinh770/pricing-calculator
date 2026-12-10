@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#faf7f2"/>
+  <!-- עיגול רקע -->
+  <circle cx="300" cy="165" r="105" fill="#e7f0e5" stroke="#5b8c5a" stroke-width="6"/>
+  <!-- עלה -->
+  <path d="M300 110 C 250 130, 240 190, 300 230 C 360 190, 350 130, 300 110 Z" fill="#5b8c5a"/>
+  <path d="M300 125 L300 220" stroke="#e7f0e5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M300 160 L278 145 M300 185 L322 170" stroke="#e7f0e5" stroke-width="3" stroke-linecap="round"/>
+  <!-- כותרת -->
+  <text x="300" y="320" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#2d2a26" direction="rtl">מתוקים בריאים</text>
+  <text x="300" y="358" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#7a736a" direction="rtl">אפייה ביתית, בלי פשרות</text>
+</svg>
