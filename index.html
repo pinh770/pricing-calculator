@@ -99,7 +99,6 @@
     <button class="tab on" id="tab-calc" onclick="switchTab('calc')">מחשבון</button>
     <button class="tab" id="tab-pack" onclick="switchTab('pack')">אריזות</button>
     <button class="tab" id="tab-list" onclick="switchTab('list')">מוצרים ומחירים<span id="count" class="hidden">0</span></button>
-    <button class="tab" id="tab-bundle" onclick="switchTab('bundle')">מארזים</button>
     <button class="tab" id="tab-quote" onclick="switchTab('quote')">הצעת מחיר</button>
   </div>
 
@@ -227,10 +226,9 @@
         <button class="btn ghost" onclick="switchTab('calc')">חזרה למחשבון</button>
       </div>
     </div>
-  </div>
 
-  <!-- לשונית מארזים -->
-  <div id="view-bundle" class="hidden">
+  <!-- מארזים: מוצג בתוך לשונית מוצרים ומחירים -->
+  <div id="view-bundle" style="margin-top:16px">
     <div class="card">
       <h2>הרכבת מארז</h2>
       <label for="bname">שם המארז</label>
@@ -289,6 +287,7 @@
       </div>
       <div id="bempty" class="empty">עדיין לא שמרתם מארזים.</div>
     </div>
+  </div>
   </div>
 
   <!-- לשונית אריזות -->
@@ -648,12 +647,11 @@ function loadSettings(){
 
 /* ---------- ניווט והעתקה ---------- */
 function switchTab(t){
-  ['calc','list','bundle','pack','quote'].forEach(k => {
+  ['calc','list','pack','quote'].forEach(k => {
     document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
     document.getElementById('tab-' + k).classList.toggle('on', k === t);
   });
-  if (t === 'list') { pendingDelete = -1; renderList(); }
-  if (t === 'bundle') { pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
+  if (t === 'list') { pendingDelete = -1; renderList(); pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
   if (t === 'pack') renderPacks();
   if (t === 'quote') renderQuote();
 }
