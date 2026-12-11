@@ -359,7 +359,9 @@
       <table class="calc-table" style="margin-top:10px">
         <tr><td>הכנסות</td><td id="s-in">-</td></tr>
         <tr><td>הוצאות</td><td id="s-out">-</td></tr>
-        <tr class="tot"><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">-</td></tr>
+        <tr><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">-</td></tr>
+        <tr><td>מעשר</td><td id="s-tithe">-</td></tr>
+        <tr class="tot"><td>יתרת העסק (אחרי מעשר)</td><td id="s-balance">-</td></tr>
       </table>
       <div class="lbl" style="margin-top:12px">הוצאות לפי קטגוריה</div>
       <table class="calc-table" id="s-cats"></table>
@@ -885,15 +887,19 @@ function renderLedger(){
   const items = ledger.map((r, i) => ({ ...r, i }))
     .filter(r => r.date.slice(0, 7) === month)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
-  const sum = t => items.filter(r => r.type === t).reduce((s, r) => s + r.amount, 0);
-  const inc = sum('in');
-  const out = sum('out');
+  const isTithe = r => r.type === 'out' && r.cat === 'מעשר';
+  const sum = list => list.reduce((s, r) => s + r.amount, 0);
+  const inc = sum(items.filter(r => r.type === 'in'));
+  const tithe = sum(items.filter(isTithe));
+  const bizOut = sum(items.filter(r => r.type === 'out' && !isTithe(r)));
   document.getElementById('s-in').textContent = fmt(inc);
-  document.getElementById('s-out').textContent = fmt(out);
-  document.getElementById('s-profit').textContent = fmt(inc - out);
+  document.getElementById('s-out').textContent = fmt(bizOut);
+  document.getElementById('s-profit').textContent = fmt(inc - bizOut);
+  document.getElementById('s-tithe').textContent = fmt(tithe);
+  document.getElementById('s-balance').textContent = fmt(inc - bizOut - tithe);
 
   const cats = {};
-  items.filter(r => r.type === 'out').forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amount);
+  items.filter(r => r.type === 'out' && !isTithe(r)).forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amount);
   const catRows = Object.entries(cats).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${fmt(v)}</td></tr>`).join('');
   document.getElementById('s-cats').innerHTML = catRows || '<tr><td class="empty">אין הוצאות בחודש הזה</td></tr>';
 
