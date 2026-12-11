@@ -315,11 +315,7 @@
       <h2>פרטי ההצעה</h2>
       <div class="row">
         <div><label for="q-customer">שם הלקוח</label><input id="q-customer" oninput="drawQuote()"></div>
-        <div><label for="q-no">מספר הצעה</label><input id="q-no" value="1" oninput="drawQuote()"></div>
-      </div>
-      <div class="row">
         <div><label for="q-date">תאריך</label><input id="q-date" type="date" oninput="drawQuote()"></div>
-        <div><label for="q-valid">תוקף (ימים)</label><input id="q-valid" type="number" min="0" step="1" value="14" oninput="drawQuote()"></div>
       </div>
       <div class="row">
         <div><label for="q-name">שם העסק</label><input id="q-name" value="Healthy & Tasty" oninput="drawQuote()"></div>
@@ -757,15 +753,10 @@ function drawQuote(){
   }).filter(x => x.it && x.qty > 0);
   const total = rows.reduce((s, x) => s + x.it.price * x.qty, 0);
 
-  let dateTxt = '', validTxt = '';
+  let dateTxt = '';
   if (v('q-date')) {
     const [y, m, d] = v('q-date').split('-');
     dateTxt = `${d}/${m}/${y}`;
-    const days = parseInt(v('q-valid')) || 0;
-    if (days > 0) {
-      const dt = new Date(+y, +m - 1, +d + days);
-      validTxt = dt.toLocaleDateString('he-IL');
-    }
   }
 
   document.getElementById('quote-print').innerHTML = `
@@ -777,9 +768,7 @@ function drawQuote(){
       </div>
       <div style="text-align:left">
         <div class="qtitle">הצעת מחיר</div>
-        <div>מספר: ${esc(v('q-no'))}</div>
         ${dateTxt ? `<div>תאריך: ${dateTxt}</div>` : ''}
-        ${validTxt ? `<div>בתוקף עד: ${validTxt}</div>` : ''}
       </div>
     </div>
     ${v('q-customer') ? `<div>לכבוד: <strong>${esc(v('q-customer'))}</strong></div>` : ''}
