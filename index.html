@@ -100,6 +100,7 @@
     <button class="tab" id="tab-pack" onclick="switchTab('pack')">אריזות</button>
     <button class="tab" id="tab-list" onclick="switchTab('list')">מוצרים ומחירים<span id="count" class="hidden">0</span></button>
     <button class="tab" id="tab-quote" onclick="switchTab('quote')">הצעת מחיר</button>
+    <button class="tab" id="tab-ledger" onclick="switchTab('ledger')">הכנסות והוצאות</button>
   </div>
 
   <!-- לשונית המחשבון -->
@@ -330,6 +331,50 @@
       <p class="hint">המחירים נלקחים מהמוצרים והמארזים השמורים. ההצעה לא נשמרת בהיסטוריה, רק מודפסת.</p>
     </div>
     <div class="card" id="quote-print" style="margin-top:16px"></div>
+  </div>
+
+  <!-- לשונית הכנסות והוצאות -->
+  <div id="view-ledger" class="hidden">
+    <div class="card">
+      <h2>רישום חדש</h2>
+      <div class="row">
+        <div><label for="l-type">סוג</label>
+          <select id="l-type" onchange="syncLedgerCats()"><option value="in">הכנסה</option><option value="out" selected>הוצאה</option></select></div>
+        <div><label for="l-date">תאריך</label><input id="l-date" type="date"></div>
+      </div>
+      <div class="row">
+        <div><label for="l-cat">קטגוריה</label><select id="l-cat"></select></div>
+        <div><label for="l-amount">סכום (₪)</label><input id="l-amount" type="number" min="0" step="0.01"></div>
+      </div>
+      <label for="l-desc">תיאור</label>
+      <input id="l-desc" placeholder="למשל: 2 ק״ג דבש, הזמנה של לקוחה">
+      <div class="btns"><button class="btn" onclick="addLedger()">שמירה</button></div>
+      <div class="status" id="l-status"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>סיכום לחודש</h2>
+      <label for="l-month">חודש</label>
+      <input id="l-month" type="month" oninput="renderLedger()">
+      <table class="calc-table" style="margin-top:10px">
+        <tr><td>הכנסות</td><td id="s-in">-</td></tr>
+        <tr><td>הוצאות</td><td id="s-out">-</td></tr>
+        <tr class="tot"><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">-</td></tr>
+      </table>
+      <div class="lbl" style="margin-top:12px">הוצאות לפי קטגוריה</div>
+      <table class="calc-table" id="s-cats"></table>
+    </div>
+
+    <div class="card tblc" style="margin-top:16px">
+      <h2>רשומות החודש</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th class="num">סכום</th><th></th></tr></thead>
+          <tbody id="l-list"></tbody>
+        </table>
+      </div>
+      <div id="l-empty" class="empty">אין רשומות לחודש הזה.</div>
+    </div>
   </div>
 </div>
 
@@ -648,13 +693,14 @@ function loadSettings(){
 
 /* ---------- ניווט והעתקה ---------- */
 function switchTab(t){
-  ['calc','list','pack','quote'].forEach(k => {
+  ['calc','list','pack','quote','ledger'].forEach(k => {
     document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
     document.getElementById('tab-' + k).classList.toggle('on', k === t);
   });
   if (t === 'list') { pendingDelete = -1; renderList(); pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
   if (t === 'pack') renderPacks();
   if (t === 'quote') renderQuote();
+  if (t === 'ledger') { pendingLedgerDelete = -1; renderLedger(); }
 }
 function copyResult(){
   const lines = [
@@ -783,6 +829,85 @@ function drawQuote(){
     </table>`;
 }
 document.getElementById('q-date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/* ---------- הכנסות והוצאות ---------- */
+const LEDGER_CATS = {
+  in: ['מכירות', 'הזמנה מיוחדת', 'אחר'],
+  out: ['חומרי גלם', 'אריזות', 'שיווק ופרסום', 'משלוחים', 'ציוד', 'אחר']
+};
+let ledger = [];
+let pendingLedgerDelete = -1;
+function loadLedger(){
+  try { ledger = JSON.parse(localStorage.getItem('pricing-ledger-v1') || '[]'); if (!Array.isArray(ledger)) ledger = []; }
+  catch(e){ ledger = []; }
+}
+function persistLedger(){
+  try { localStorage.setItem('pricing-ledger-v1', JSON.stringify(ledger)); } catch(e){}
+}
+function syncLedgerCats(){
+  const t = document.getElementById('l-type').value;
+  document.getElementById('l-cat').innerHTML = LEDGER_CATS[t].map(c => `<option>${esc(c)}</option>`).join('');
+}
+function addLedger(){
+  const date = document.getElementById('l-date').value;
+  const amount = parseFloat(document.getElementById('l-amount').value);
+  const status = document.getElementById('l-status');
+  if (!date || !(amount > 0)) { status.textContent = 'צריך תאריך וסכום גדול מאפס'; return; }
+  ledger.push({
+    type: document.getElementById('l-type').value,
+    date,
+    amount,
+    cat: document.getElementById('l-cat').value,
+    desc: document.getElementById('l-desc').value.trim()
+  });
+  persistLedger();
+  document.getElementById('l-amount').value = '';
+  document.getElementById('l-desc').value = '';
+  status.textContent = 'נשמר';
+  renderLedger();
+}
+function deleteLedger(i){
+  if (pendingLedgerDelete !== i) { pendingLedgerDelete = i; renderLedger(); return; }
+  ledger.splice(i, 1);
+  pendingLedgerDelete = -1;
+  persistLedger();
+  renderLedger();
+}
+function renderLedger(){
+  const month = document.getElementById('l-month').value;
+  const items = ledger.map((r, i) => ({ ...r, i }))
+    .filter(r => r.date.slice(0, 7) === month)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sum = t => items.filter(r => r.type === t).reduce((s, r) => s + r.amount, 0);
+  const inc = sum('in');
+  const out = sum('out');
+  document.getElementById('s-in').textContent = fmt(inc);
+  document.getElementById('s-out').textContent = fmt(out);
+  document.getElementById('s-profit').textContent = fmt(inc - out);
+
+  const cats = {};
+  items.filter(r => r.type === 'out').forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amount);
+  const catRows = Object.entries(cats).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${fmt(v)}</td></tr>`).join('');
+  document.getElementById('s-cats').innerHTML = catRows || '<tr><td class="empty">אין הוצאות בחודש הזה</td></tr>';
+
+  document.getElementById('l-empty').classList.toggle('hidden', items.length > 0);
+  document.getElementById('l-list').innerHTML = items.map(r => `
+    <tr>
+      <td class="num">${r.date.split('-').reverse().join('/')}</td>
+      <td class="num">${r.type === 'in' ? 'הכנסה' : 'הוצאה'}</td>
+      <td class="num">${esc(r.cat)}</td>
+      <td>${esc(r.desc)}</td>
+      <td class="num">${fmt(r.amount)}</td>
+      <td style="white-space:nowrap"><button class="btn danger small" onclick="deleteLedger(${r.i})">${pendingLedgerDelete === r.i ? 'לחצו שוב' : 'מחיקה'}</button></td>
+    </tr>`).join('');
+}
+loadLedger();
+syncLedgerCats();
+(function(){
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.getElementById('l-date').value = today;
+  document.getElementById('l-month').value = today.slice(0, 7);
+})();
 </script>
 </body>
 </html>
