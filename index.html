@@ -935,8 +935,13 @@ function importLedger(input){
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const rows = JSON.parse(reader.result);
+      const data = JSON.parse(reader.result);
+      const rows = Array.isArray(data) ? data : data.records;
       if (!Array.isArray(rows)) throw new Error('not array');
+      if (!Array.isArray(data) && data.openingBalance !== undefined) {
+        saveOpening(data.openingBalance);
+        document.getElementById('l-open').value = openingBalance || '';
+      }
       const key = r => [r.type, r.date, r.amount, r.desc].join('|');
       const seen = new Set(ledger.map(key));
       let added = 0;
