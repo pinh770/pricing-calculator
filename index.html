@@ -63,6 +63,15 @@
   .scroll{overflow-x:auto}
   .hidden{display:none}
   .name{font-weight:600}
+  .qhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .qtitle{font-size:1.3rem;font-weight:700;color:var(--accent)}
+  .qtable{margin-top:12px}
+  @media print{
+    body *{visibility:hidden}
+    #quote-print,#quote-print *{visibility:visible}
+    #quote-print{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;padding:0}
+    .noprint{display:none}
+  }
   .sect{margin-top:14px;font-weight:600}
   @media(max-width:560px){
     .wrap{padding:14px 8px 32px}
@@ -91,6 +100,7 @@
     <button class="tab" id="tab-list" onclick="switchTab('list')">מוצרים ומחירים<span id="count" class="hidden">0</span></button>
     <button class="tab" id="tab-bundle" onclick="switchTab('bundle')">מארזים</button>
     <button class="tab" id="tab-pack" onclick="switchTab('pack')">אריזות</button>
+    <button class="tab" id="tab-quote" onclick="switchTab('quote')">הצעת מחיר</button>
   </div>
 
   <!-- לשונית המחשבון -->
@@ -298,6 +308,32 @@
       </div>
       <p class="hint">מחיר האריזה מזינים לכל מארז. האריזות האלה מופיעות בלשונית "מארזים" לבחירה.</p>
     </div>
+  </div>
+  <!-- לשונית הצעת מחיר -->
+  <div id="view-quote" class="hidden">
+    <div class="card noprint">
+      <h2>פרטי ההצעה</h2>
+      <div class="row">
+        <div><label for="q-customer">שם הלקוח</label><input id="q-customer" oninput="drawQuote()"></div>
+        <div><label for="q-no">מספר הצעה</label><input id="q-no" value="1" oninput="drawQuote()"></div>
+      </div>
+      <div class="row">
+        <div><label for="q-date">תאריך</label><input id="q-date" type="date" oninput="drawQuote()"></div>
+        <div><label for="q-valid">תוקף (ימים)</label><input id="q-valid" type="number" min="0" step="1" value="14" oninput="drawQuote()"></div>
+      </div>
+      <div class="row">
+        <div><label for="q-name">שם העסק</label><input id="q-name" value="Healthy & Tasty" oninput="drawQuote()"></div>
+        <div><label for="q-phone">טלפון</label><input id="q-phone" oninput="drawQuote()"></div>
+      </div>
+      <div class="sect">פריטים</div>
+      <div id="qrows" style="margin-top:8px"></div>
+      <div class="btns">
+        <button class="btn ghost" onclick="addQRow()">+ הוספת פריט</button>
+        <button class="btn" onclick="window.print()">הדפסה / שמירה כ-PDF</button>
+      </div>
+      <p class="hint">המחירים נלקחים מהמוצרים והמארזים השמורים. ההצעה לא נשמרת בהיסטוריה, רק מודפסת.</p>
+    </div>
+    <div class="card" id="quote-print" style="margin-top:16px"></div>
   </div>
 </div>
 
@@ -616,13 +652,14 @@ function loadSettings(){
 
 /* ---------- ניווט והעתקה ---------- */
 function switchTab(t){
-  ['calc','list','bundle','pack'].forEach(k => {
+  ['calc','list','bundle','pack','quote'].forEach(k => {
     document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
     document.getElementById('tab-' + k).classList.toggle('on', k === t);
   });
   if (t === 'list') { pendingDelete = -1; renderList(); }
   if (t === 'bundle') { pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
   if (t === 'pack') renderPacks();
+  if (t === 'quote') renderQuote();
 }
 function copyResult(){
   const lines = [
@@ -668,6 +705,96 @@ renderPacks();
 renderBundles();
 addBRow();
 bcalc();
+
+/* ---------- הצעת מחיר ---------- */
+function quoteItem(key){
+  if (key.startsWith('p:')) {
+    const p = products.find(x => x.name === key.slice(2));
+    return p ? { label: p.name, price: parseFloat(p.res.final) || 0 } : null;
+  }
+  if (key.startsWith('b:')) {
+    const b = bundles.find(x => x.name === key.slice(2));
+    return b ? { label: 'מארז: ' + b.name, price: parseFloat(b.res.price) || 0 } : null;
+  }
+  return null;
+}
+function quoteOptions(sel){
+  const opts = products.map(p => ({ key: 'p:' + p.name, label: p.name }))
+    .concat(bundles.map(b => ({ key: 'b:' + b.name, label: 'מארז: ' + b.name })));
+  return ['<option value="">בחרו פריט</option>'].concat(opts.map(o =>
+    `<option value="${esc(o.key)}"${o.key === sel ? ' selected' : ''}>${esc(o.label)}</option>`)).join('');
+}
+function addQRow(key='', qty=1){
+  const d = document.createElement('div');
+  d.className = 'brow';
+  d.innerHTML = `
+    <select onchange="drawQuote()">${quoteOptions(key)}</select>
+    <input type="number" min="0" step="1" value="${qty}" oninput="drawQuote()">
+    <span class="pcost"></span>
+    <button class="del" title="מחיקה" onclick="this.parentElement.remove();drawQuote()">✕</button>`;
+  document.getElementById('qrows').appendChild(d);
+  drawQuote();
+}
+function renderQuote(){
+  if (!document.querySelector('#qrows .brow')) addQRow();
+  else { refreshQuoteOptions(); drawQuote(); }
+}
+function refreshQuoteOptions(){
+  document.querySelectorAll('#qrows .brow').forEach(r => {
+    const sel = r.querySelector('select');
+    const cur = sel.value;
+    sel.innerHTML = quoteOptions(cur);
+    sel.value = cur;
+  });
+}
+function drawQuote(){
+  const v = id => document.getElementById(id).value;
+  const rows = [...document.querySelectorAll('#qrows .brow')].map(r => {
+    const it = quoteItem(r.querySelector('select').value);
+    const qty = parseFloat(r.querySelector('input').value) || 0;
+    r.querySelector('.pcost').textContent = it ? fmt(it.price) : '-';
+    return { it, qty };
+  }).filter(x => x.it && x.qty > 0);
+  const total = rows.reduce((s, x) => s + x.it.price * x.qty, 0);
+
+  let dateTxt = '', validTxt = '';
+  if (v('q-date')) {
+    const [y, m, d] = v('q-date').split('-');
+    dateTxt = `${d}/${m}/${y}`;
+    const days = parseInt(v('q-valid')) || 0;
+    if (days > 0) {
+      const dt = new Date(+y, +m - 1, +d + days);
+      validTxt = dt.toLocaleDateString('he-IL');
+    }
+  }
+
+  document.getElementById('quote-print').innerHTML = `
+    <div class="qhead">
+      <div>
+        <strong>${esc(v('q-name'))}</strong>
+        ${v('q-phone') ? `<div>${esc(v('q-phone'))}</div>` : ''}
+        <div>עוסק פטור</div>
+      </div>
+      <div style="text-align:left">
+        <div class="qtitle">הצעת מחיר</div>
+        <div>מספר: ${esc(v('q-no'))}</div>
+        ${dateTxt ? `<div>תאריך: ${dateTxt}</div>` : ''}
+        ${validTxt ? `<div>בתוקף עד: ${validTxt}</div>` : ''}
+      </div>
+    </div>
+    ${v('q-customer') ? `<div>לכבוד: <strong>${esc(v('q-customer'))}</strong></div>` : ''}
+    <table class="calc-table qtable">
+      <thead><tr><th>פריט</th><th class="num">כמות</th><th class="num">מחיר ליחידה</th><th class="num">סה״כ</th></tr></thead>
+      <tbody>
+        ${rows.map(x => `<tr><td>${esc(x.it.label)}</td><td class="num">${x.qty}</td><td class="num">${fmt(x.it.price)}</td><td class="num">${fmt(x.it.price * x.qty)}</td></tr>`).join('')
+          || '<tr><td colspan="4" class="empty">אין פריטים</td></tr>'}
+      </tbody>
+    </table>
+    <table class="calc-table" style="margin-top:8px">
+      <tr class="tot"><td>סה״כ לתשלום</td><td>${fmt(total)}</td></tr>
+    </table>`;
+}
+document.getElementById('q-date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 </script>
 </body>
 </html>
