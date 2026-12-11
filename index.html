@@ -365,6 +365,13 @@
       <table class="calc-table" id="s-cats"></table>
     </div>
 
+    <div class="card" style="margin-top:16px">
+      <h2>ייבוא רשומות</h2>
+      <p class="hint">בוחרים קובץ JSON עם רשומות. רשומות שכבר קיימות (אותו סוג, תאריך, סכום ותיאור) לא יוכפלו.</p>
+      <input type="file" id="l-file" accept="application/json,.json" onchange="importLedger(this)">
+      <div class="status" id="l-import-status"></div>
+    </div>
+
     <div class="card tblc" style="margin-top:16px">
       <h2>רשומות החודש</h2>
       <div class="scroll">
@@ -900,6 +907,37 @@ function renderLedger(){
       <td class="num">${fmt(r.amount)}</td>
       <td style="white-space:nowrap"><button class="btn danger small" onclick="deleteLedger(${r.i})">${pendingLedgerDelete === r.i ? 'לחצו שוב' : 'מחיקה'}</button></td>
     </tr>`).join('');
+}
+function importLedger(input){
+  const f = input.files[0];
+  if (!f) return;
+  const status = document.getElementById('l-import-status');
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const rows = JSON.parse(reader.result);
+      if (!Array.isArray(rows)) throw new Error('not array');
+      const key = r => [r.type, r.date, r.amount, r.desc].join('|');
+      const seen = new Set(ledger.map(key));
+      let added = 0;
+      rows.forEach(r => {
+        const amount = parseFloat(r && r.amount);
+        if (!r || !['in', 'out'].includes(r.type) || !r.date || !(amount > 0)) return;
+        const rec = { type: r.type, date: r.date, amount, cat: r.cat || 'אחר', desc: (r.desc || '').trim() };
+        if (seen.has(key(rec))) return;
+        seen.add(key(rec));
+        ledger.push(rec);
+        added++;
+      });
+      persistLedger();
+      status.textContent = `נוספו ${added} רשומות. בוחרים חודש בסיכום כדי לראות אותן.`;
+      renderLedger();
+    } catch (e) {
+      status.textContent = 'הקובץ לא תקין';
+    }
+  };
+  reader.readAsText(f);
+  input.value = '';
 }
 loadLedger();
 syncLedgerCats();
