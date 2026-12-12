@@ -363,6 +363,7 @@
         <tr><td>הוצאות</td><td id="s-out">-</td></tr>
         <tr><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">-</td></tr>
         <tr><td>מעשר</td><td id="s-tithe">-</td></tr>
+        <tr><td>משיכת בעלים</td><td id="s-draw">-</td></tr>
         <tr><td>יתרת החודש (אחרי מעשר)</td><td id="s-balance">-</td></tr>
         <tr class="tot"><td>יתרה מצטברת בסוף החודש</td><td id="s-cum">-</td></tr>
       </table>
@@ -850,7 +851,7 @@ document.getElementById('q-date').value = new Date(Date.now() - new Date().getTi
 /* ---------- הכנסות והוצאות ---------- */
 const LEDGER_CATS = {
   in: ['מכירות', 'הזמנה מיוחדת', 'אחר'],
-  out: ['מוצרים רגילים', 'מוצרי בריאות', 'אריזות', 'שיווק ופרסום', 'ציוד', 'מעשר', 'אחר']
+  out: ['מוצרים רגילים', 'מוצרי בריאות', 'אריזות', 'שיווק ופרסום', 'ציוד', 'מעשר', 'משיכת בעלים', 'אחר']
 };
 let ledger = [];
 let pendingLedgerDelete = -1;
@@ -897,15 +898,19 @@ function renderLedger(){
     .filter(r => r.date.slice(0, 7) === month)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const isTithe = r => r.type === 'out' && r.cat === 'מעשר';
+  const isDraw = r => r.type === 'out' && r.cat === 'משיכת בעלים';
+  const isNonBiz = r => isTithe(r) || isDraw(r);
   const sum = list => list.reduce((s, r) => s + r.amount, 0);
   const inc = sum(items.filter(r => r.type === 'in'));
   const tithe = sum(items.filter(isTithe));
-  const bizOut = sum(items.filter(r => r.type === 'out' && !isTithe(r)));
+  const draw = sum(items.filter(isDraw));
+  const bizOut = sum(items.filter(r => r.type === 'out' && !isNonBiz(r)));
   document.getElementById('s-in').textContent = fmt(inc);
   document.getElementById('s-out').textContent = fmt(bizOut);
   document.getElementById('s-profit').textContent = fmt(inc - bizOut);
   document.getElementById('s-tithe').textContent = fmt(tithe);
-  document.getElementById('s-balance').textContent = fmt(inc - bizOut - tithe);
+  document.getElementById('s-draw').textContent = fmt(draw);
+  document.getElementById('s-balance').textContent = fmt(inc - bizOut - tithe - draw);
   const cumEnd = openingBalance + ledger
     .filter(r => r.date.slice(0, 7) <= month)
     .reduce((s, r) => s + (r.type === 'in' ? r.amount : -r.amount), 0);
@@ -913,7 +918,7 @@ function renderLedger(){
   renderMonthly();
 
   const cats = {};
-  items.filter(r => r.type === 'out' && !isTithe(r)).forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amount);
+  items.filter(r => r.type === 'out' && !isNonBiz(r)).forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amount);
   const catRows = Object.entries(cats).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${fmt(v)}</td></tr>`).join('');
   document.getElementById('s-cats').innerHTML = catRows || '<tr><td class="empty">אין הוצאות בחודש הזה</td></tr>';
 
@@ -974,24 +979,26 @@ function renderMonthly(){
   let running = openingBalance;
   const rows = months.map(m => {
     const list = ledger.filter(r => r.date.slice(0, 7) === m);
-    const isT = r => r.type === 'out' && r.cat === 'מעשר';
+    const isT = r => r.type === 'out' && (r.cat === 'מעשר' || r.cat === 'משיכת בעלים');
     const total = arr => arr.reduce((s, r) => s + r.amount, 0);
     const inc = total(list.filter(r => r.type === 'in'));
-    const tithe = total(list.filter(isT));
+    const tithe = total(list.filter(r => r.type === 'out' && r.cat === 'מעשר'));
+    const draw = total(list.filter(r => r.type === 'out' && r.cat === 'משיכת בעלים'));
     const out = total(list.filter(r => r.type === 'out' && !isT(r)));
-    const bal = inc - out - tithe;
+    const bal = inc - out - tithe - draw;
     running += bal;
     return `<tr>
       <td>${m.split('-').reverse().join('/')}</td>
       <td class="num">${fmt(inc)}</td>
       <td class="num">${fmt(out)}</td>
       <td class="num">${fmt(tithe)}</td>
+      <td class="num">${fmt(draw)}</td>
       <td class="num">${fmt(bal)}</td>
       <td class="num"><strong>${fmt(running)}</strong></td>
     </tr>`;
   });
   document.getElementById('s-months').innerHTML = rows.length
-    ? `<thead><tr><th>חודש</th><th class="num">הכנסות</th><th class="num">הוצאות</th><th class="num">מעשר</th><th class="num">יתרת חודש</th><th class="num">יתרה מצטברת</th></tr></thead><tbody>${rows.join('')}</tbody>`
+    ? `<thead><tr><th>חודש</th><th class="num">הכנסות</th><th class="num">הוצאות</th><th class="num">מעשר</th><th class="num">משיכת בעלים</th><th class="num">יתרת חודש</th><th class="num">יתרה מצטברת</th></tr></thead><tbody>${rows.join('')}</tbody>`
     : '<tr><td class="empty">אין רשומות</td></tr>';
 }
 loadLedger();
