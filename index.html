@@ -89,6 +89,13 @@
     td,th{padding:6px 2px;font-size:.85rem}
     .btns .btn{flex:1 1 auto}
     .tab{padding:8px 6px;font-size:.82rem}
+    #s-months{font-size:.95rem}
+    #s-months thead{display:none}
+    #s-months tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+    #s-months td{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border:0;text-align:left}
+    #s-months td::before{content:attr(data-l);color:var(--muted);font-size:.85rem}
+    #s-months td:first-child{display:block;font-weight:600;font-size:1rem;padding-bottom:4px}
+    #s-months td:first-child::before{content:none}
   }
   /* ---- עיצוב לטלפון ---- */
   input,select{font-size:16px;min-height:44px}
@@ -1037,12 +1044,12 @@ function renderMonthly(){
     running += bal;
     return `<tr>
       <td>${m.split('-').reverse().join('/')}</td>
-      <td class="num">${fmt(inc)}</td>
-      <td class="num">${fmt(out)}</td>
-      <td class="num">${fmt(tithe)}</td>
-      <td class="num">${fmt(draw)}</td>
-      <td class="num">${fmt(bal)}</td>
-      <td class="num"><strong>${fmt(running)}</strong></td>
+      <td class="num" data-l="הכנסות">${fmt(inc)}</td>
+      <td class="num" data-l="הוצאות">${fmt(out)}</td>
+      <td class="num" data-l="מעשר">${fmt(tithe)}</td>
+      <td class="num" data-l="משיכת בעלים">${fmt(draw)}</td>
+      <td class="num" data-l="יתרת חודש">${fmt(bal)}</td>
+      <td class="num" data-l="יתרה מצטברת"><strong>${fmt(running)}</strong></td>
     </tr>`;
   });
   document.getElementById('s-months').innerHTML = rows.length
