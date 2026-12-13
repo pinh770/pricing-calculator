@@ -22,9 +22,9 @@
   .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto}
   .tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
   .tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-  .grid{display:grid;grid-template-columns:1fr;gap:16px}
-  @media(min-width:760px){.grid{grid-template-columns:1.25fr 1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  @media(min-width:760px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;max-width:100%}
   .card+.card{margin-top:16px}
   h2{font-size:1.05rem;margin:0 0 12px}
   label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
@@ -78,7 +78,7 @@
     h1{font-size:1.25rem}
     .card{padding:12px}
     .row{gap:8px}
-    .ingwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+    .ingwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;max-width:100%;min-width:0}
     .ing,.ing.head{grid-template-columns:170px 90px 90px 90px 100px 34px;min-width:580px;gap:6px}
     .ing input,.ing select{padding:6px 4px;font-size:.85rem;min-width:0}
     .ing.head{font-size:.7rem;gap:4px;line-height:1.2}
