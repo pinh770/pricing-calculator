@@ -70,6 +70,7 @@
   .llist .li-main{flex:1;min-width:0}
   .llist .li-title{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
   .llist .li-sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .llist .li-bal{color:var(--muted);font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
   .llist .li-amt{font-weight:700;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
   .llist .li-amt.in{color:#2e7d5b}
   .llist .li-amt.out{color:var(--warn)}
@@ -956,7 +957,12 @@ function renderLedger(){
   const month = document.getElementById('l-month').value;
   const items = ledger.map((r, i) => ({ ...r, i }))
     .filter(r => r.date.slice(0, 7) === month)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : b.i - a.i);
+  const balAt = {};
+  let run = openingBalance;
+  ledger.map((r, i) => ({ ...r, i }))
+    .sort((a, b) => a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.i - b.i)
+    .forEach(r => { run += r.type === 'in' ? r.amount : -r.amount; balAt[r.i] = Math.round(run * 100) / 100; });
   const isTithe = r => r.type === 'out' && r.cat === 'מעשר';
   const isDraw = r => r.type === 'out' && r.cat === 'משיכת בעלים';
   const isNonBiz = r => isTithe(r) || isDraw(r);
@@ -990,6 +996,7 @@ function renderLedger(){
     const ask = pendingLedgerDelete === r.i;
     return `<div class="li">
       <div class="li-main"><div class="li-title">${esc(title)}</div><div class="li-sub">${sub}</div></div>
+      <div class="li-bal" dir="ltr">${fmt(balAt[r.i])}</div>
       <div class="li-amt ${isIn ? 'in' : 'out'}" dir="ltr">${isIn ? '+' : '-'}${fmt(r.amount)}</div>
       <button class="li-x${ask ? ' ask' : ''}" onclick="deleteLedger(${r.i})" aria-label="מחיקה">${ask ? 'בטוח?' : '×'}</button>
     </div>`;
