@@ -65,6 +65,16 @@
   .name{font-weight:600}
   .qhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
   .qtitle{font-size:1.3rem;font-weight:700;color:var(--accent)}
+  .llist .li{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .llist .li:last-child{border-bottom:0}
+  .llist .li-main{flex:1;min-width:0}
+  .llist .li-title{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+  .llist .li-sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+  .llist .li-amt{font-weight:700;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .llist .li-amt.in{color:#2e7d5b}
+  .llist .li-amt.out{color:var(--warn)}
+  .llist .li-x{width:40px;height:40px;min-height:40px;border-radius:50%;border:0;background:#e9f1ee;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer;flex:none;padding:0}
+  .llist .li-x.ask{width:auto;border-radius:20px;padding:0 12px;font-size:.85rem;background:#fff;color:var(--warn);border:1px solid var(--warn)}
   .qtable{margin-top:12px}
   @media print{
     body *{visibility:hidden}
@@ -96,13 +106,6 @@
     #s-months td::before{content:attr(data-l);color:var(--muted);font-size:.85rem}
     #s-months td:first-child{display:block;font-weight:600;font-size:1rem;padding-bottom:4px}
     #s-months td:first-child::before{content:none}
-    #l-list tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-    #l-list td{border:0;padding:0;text-align:right !important;white-space:normal}
-    #l-list td:nth-child(4){order:1;flex:1 1 0;min-width:0;font-weight:600;overflow-wrap:anywhere}
-    #l-list td:nth-child(5){order:2;font-weight:600;white-space:nowrap}
-    #l-list td:nth-child(1),#l-list td:nth-child(2),#l-list td:nth-child(3){order:3;color:var(--muted);font-size:.85rem;white-space:nowrap}
-    #l-list td:nth-child(6){order:4;margin-inline-start:auto}
-    #view-ledger thead{display:none}
   }
   /* ---- עיצוב לטלפון ---- */
   input,select{font-size:16px;min-height:44px}
@@ -444,14 +447,9 @@
       <div class="status" id="l-import-status"></div>
     </div>
 
-    <div class="card tblc" style="margin-top:16px">
+    <div class="card" style="margin-top:16px">
       <h2>רשומות החודש</h2>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th class="num">סכום</th><th></th></tr></thead>
-          <tbody id="l-list"></tbody>
-        </table>
-      </div>
+      <div id="l-list" class="llist"></div>
       <div id="l-empty" class="empty">אין רשומות לחודש הזה.</div>
     </div>
   </div>
@@ -985,15 +983,17 @@ function renderLedger(){
   document.getElementById('s-cats').innerHTML = catRows || '<tr><td class="empty">אין הוצאות בחודש הזה</td></tr>';
 
   document.getElementById('l-empty').classList.toggle('hidden', items.length > 0);
-  document.getElementById('l-list').innerHTML = items.map(r => `
-    <tr>
-      <td class="num">${r.date.split('-').reverse().join('/')}</td>
-      <td class="num">${r.type === 'in' ? 'הכנסה' : 'הוצאה'}</td>
-      <td class="num">${esc(r.cat)}</td>
-      <td>${esc(r.desc)}</td>
-      <td class="num">${fmt(r.amount)}</td>
-      <td style="white-space:nowrap"><button class="btn danger small" onclick="deleteLedger(${r.i})">${pendingLedgerDelete === r.i ? 'לחצו שוב' : 'מחיקה'}</button></td>
-    </tr>`).join('');
+  document.getElementById('l-list').innerHTML = items.map(r => {
+    const isIn = r.type === 'in';
+    const title = r.desc || r.cat;
+    const sub = [r.cat, r.date.split('-').reverse().join('/')].map(esc).join(' · ');
+    const ask = pendingLedgerDelete === r.i;
+    return `<div class="li">
+      <div class="li-main"><div class="li-title">${esc(title)}</div><div class="li-sub">${sub}</div></div>
+      <div class="li-amt ${isIn ? 'in' : 'out'}" dir="ltr">${isIn ? '+' : '-'}${fmt(r.amount)}</div>
+      <button class="li-x${ask ? ' ask' : ''}" onclick="deleteLedger(${r.i})" aria-label="מחיקה">${ask ? 'בטוח?' : '×'}</button>
+    </div>`;
+  }).join('');
 }
 function importLedger(input){
   const f = input.files[0];
