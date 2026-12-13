@@ -96,6 +96,13 @@
     #s-months td::before{content:attr(data-l);color:var(--muted);font-size:.85rem}
     #s-months td:first-child{display:block;font-weight:600;font-size:1rem;padding-bottom:4px}
     #s-months td:first-child::before{content:none}
+    #l-list tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+    #l-list td{border:0;padding:0;text-align:right !important;white-space:normal}
+    #l-list td:nth-child(4){order:1;flex:1 1 0;min-width:0;font-weight:600;overflow-wrap:anywhere}
+    #l-list td:nth-child(5){order:2;font-weight:600;white-space:nowrap}
+    #l-list td:nth-child(1),#l-list td:nth-child(2),#l-list td:nth-child(3){order:3;color:var(--muted);font-size:.85rem;white-space:nowrap}
+    #l-list td:nth-child(6){order:4;margin-inline-start:auto}
+    #view-ledger thead{display:none}
   }
   /* ---- עיצוב לטלפון ---- */
   input,select{font-size:16px;min-height:44px}
