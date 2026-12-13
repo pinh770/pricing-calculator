@@ -447,7 +447,7 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
-const fmt =n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '0.00 ₪';
+const fmt =n => isFinite(n) ? (n + 0).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '0.00 ₪';
 const num = id => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
