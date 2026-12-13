@@ -156,7 +156,7 @@
         <div class="card">
           <h2>1. פרטי המוצר</h2>
           <label for="pname">שם המוצר</label>
-          <input id="pname" placeholder="למשל: עוגיות שיבולת שועל ודבש" oninput="calc()">
+          <input id="pname" oninput="calc()">
           <div class="row" style="margin-top:10px">
             <div>
               <label for="yield">כמות יחידות שיוצאות מהמנה</label>
@@ -292,7 +292,7 @@
     <div class="card">
       <h2>הרכבת מארז</h2>
       <label for="bname">שם המארז</label>
-      <input id="bname" placeholder="למשל: מארז מעורב קטן" oninput="bcalc()">
+      <input id="bname" oninput="bcalc()">
 
       <div class="sect">מוצרים במארז</div>
       <div class="brow" style="font-size:.78rem;color:var(--muted);margin:8px 0 6px">
@@ -393,7 +393,7 @@
         <div><label for="l-amount">סכום (₪)</label><input id="l-amount" type="number" min="0" step="0.01"></div>
       </div>
       <label for="l-desc">תיאור</label>
-      <input id="l-desc" placeholder="למשל: 2 ק״ג דבש, הזמנה של לקוחה">
+      <input id="l-desc">
       <div class="btns"><button class="btn" onclick="addLedger()">שמירה</button></div>
       <div class="status" id="l-status"></div>
     </div>
@@ -478,11 +478,11 @@ function addIng(name='', qty='', price='', pack='', unit='g'){
   d.className = 'ing';
   const opts = UNITS.map(([v,t]) => `<option value="${v}"${v===unit?' selected':''}>${t}</option>`).join('');
   d.innerHTML = `
-    <input placeholder="שם" value="${esc(name)}" oninput="calc()">
-    <input type="number" min="0" step="0.01" placeholder="כמות שימוש" value="${esc(qty)}" oninput="calc()">
+    <input value="${esc(name)}" oninput="calc()">
+    <input type="number" min="0" step="0.01" value="${esc(qty)}" oninput="calc()">
     <select onchange="calc()">${opts}</select>
-    <input type="number" min="0" step="0.01" placeholder="מחיר" value="${esc(price)}" oninput="calc()">
-    <input type="number" min="0" step="0.01" placeholder="כמות באריזה" value="${esc(pack)}" oninput="calc()">
+    <input type="number" min="0" step="0.01" value="${esc(price)}" oninput="calc()">
+    <input type="number" min="0" step="0.01" value="${esc(pack)}" oninput="calc()">
     <button class="del" title="מחיקה" onclick="this.parentElement.remove();calc()">✕</button>`;
   document.getElementById('ings').appendChild(d);
 }
@@ -618,7 +618,7 @@ function fillBPack(){
 function renderPacks(){
   document.getElementById('packlist').innerHTML = packaging.map((p, i) => `
     <tr>
-      <td><input placeholder="שם האריזה" value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)"></td>
+      <td><input value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)"></td>
       <td class="num"><input type="number" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" style="text-align:center"></td>
       <td><button class="del" onclick="removePack(${i})">✕</button></td>
     </tr>`).join('') || '<tr><td colspan="3" class="empty">אין אריזות</td></tr>';
@@ -637,7 +637,7 @@ function addBRow(name='', qty=''){
   d.className = 'brow';
   d.innerHTML = `
     <select onchange="bcalc()">${bOpts(name)}</select>
-    <input type="number" min="0" step="1" placeholder="כמות במארז" value="${esc(qty)}" oninput="bcalc()">
+    <input type="number" min="0" step="1" value="${esc(qty)}" oninput="bcalc()">
     <span class="pcost"></span>
     <button class="del" title="מחיקה" onclick="this.parentElement.remove();bcalc()">✕</button>`;
   document.getElementById('brows').appendChild(d);
