@@ -107,9 +107,36 @@
     .tblc td:empty{display:none}
     .btns .btn{min-height:44px}
   }
+  /* ---- תפריט צד ---- */
+  .tabs{display:none !important}
+  .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
+  .menubtn{background:none;border:1px solid var(--line);border-radius:10px;font-size:1.3rem;min-width:44px;min-height:44px;cursor:pointer;color:var(--ink)}
+  #curtitle{font-weight:600;font-size:1.05rem}
+  .drawer{position:fixed;inset:0;z-index:50}
+  .drawer.hidden{display:none}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  .panel{position:absolute;top:0;bottom:0;right:0;width:min(78vw,300px);background:var(--card);padding:18px 14px;box-shadow:-4px 0 16px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:6px}
+  .panel h3{margin:4px 6px 10px;font-size:1.1rem}
+  .navitem{background:none;border:0;text-align:right;font:inherit;font-size:1.05rem;padding:12px 14px;border-radius:12px;color:var(--ink);cursor:pointer;min-height:48px}
+  .navitem.on{background:var(--accent-2);color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
+<header class="topbar">
+  <button class="menubtn" onclick="openMenu()" aria-label="תפריט">☰</button>
+  <span id="curtitle">מחשבון</span>
+</header>
+<nav id="sidemenu" class="drawer hidden">
+  <div class="scrim" onclick="closeMenu()"></div>
+  <div class="panel">
+    <h3>תפריט</h3>
+    <button class="navitem" data-t="calc" onclick="switchTab('calc');closeMenu()">מחשבון</button>
+    <button class="navitem" data-t="pack" onclick="switchTab('pack');closeMenu()">אריזות</button>
+    <button class="navitem" data-t="list" onclick="switchTab('list');closeMenu()">מוצרים ומחירים</button>
+    <button class="navitem" data-t="quote" onclick="switchTab('quote');closeMenu()">הצעת מחיר</button>
+    <button class="navitem" data-t="ledger" onclick="switchTab('ledger');closeMenu()">הכנסות והוצאות</button>
+  </div>
+</nav>
 <div class="wrap">
   <h1>מחשבון תמחור - מוצרי אפייה בריאים</h1>
   <p class="sub">השיטה והערכים לפי הגיליון 'מחירון': שכר שעתי 85 ₪, חשמל ומים 15% מעלות החומרים והעבודה, ורווח 40% שמוסף על העלות.</p>
@@ -730,6 +757,7 @@ function loadSettings(){
 
 /* ---------- ניווט והעתקה ---------- */
 function switchTab(t){
+  syncNav(t);
   ['calc','list','pack','quote','ledger'].forEach(k => {
     document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
     document.getElementById('tab-' + k).classList.toggle('on', k === t);
@@ -1020,6 +1048,14 @@ function renderMonthly(){
     ? `<thead><tr><th>חודש</th><th class="num">הכנסות</th><th class="num">הוצאות</th><th class="num">מעשר</th><th class="num">משיכת בעלים</th><th class="num">יתרת חודש</th><th class="num">יתרה מצטברת</th></tr></thead><tbody>${rows.join('')}</tbody>`
     : '<tr><td class="empty">אין רשומות</td></tr>';
 }
+const TAB_NAMES = { calc: 'מחשבון', pack: 'אריזות', list: 'מוצרים ומחירים', quote: 'הצעת מחיר', ledger: 'הכנסות והוצאות' };
+function openMenu(){ document.getElementById('sidemenu').classList.remove('hidden'); }
+function closeMenu(){ document.getElementById('sidemenu').classList.add('hidden'); }
+function syncNav(t){
+  document.querySelectorAll('.navitem').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.getElementById('curtitle').textContent = TAB_NAMES[t] || '';
+}
+syncNav('calc');
 loadLedger();
 syncLedgerCats();
 openingBalance = parseFloat(localStorage.getItem('pricing-ledger-open-v1')) || 0;
