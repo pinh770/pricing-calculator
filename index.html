@@ -156,7 +156,7 @@
         <div class="card">
           <h2>1. פרטי המוצר</h2>
           <label for="pname">שם המוצר</label>
-          <input id="pname" value="עוגיות שיבולת שועל ודבש" oninput="calc()">
+          <input id="pname" placeholder="למשל: עוגיות שיבולת שועל ודבש" oninput="calc()">
           <div class="row" style="margin-top:10px">
             <div>
               <label for="yield">כמות יחידות שיוצאות מהמנה</label>
@@ -800,7 +800,7 @@ function clearForm(){
 }
 
 /* ---------- אתחול ---------- */
-DEFAULT_INGS.forEach(r => addIng(r[0], r[1], r[2], r[3], r[4]));
+addIng();
 loadSettings();
 loadProducts();
 loadPacks();
