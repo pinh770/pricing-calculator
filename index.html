@@ -141,7 +141,6 @@
 </nav>
 <div class="wrap">
   <h1>מחשבון תמחור - מוצרי אפייה בריאים</h1>
-  <p class="sub">השיטה והערכים לפי הגיליון 'מחירון': שכר שעתי 85 ₪, חשמל ומים 15% מעלות החומרים והעבודה, ורווח 40% שמוסף על העלות.</p>
 
   <div class="tabs">
     <button class="tab on" id="tab-calc" onclick="switchTab('calc')">מחשבון</button>
@@ -166,7 +165,7 @@
             </div>
             <div>
               <label for="waste">יחידות פחת במנה (נשברו, נפסלו)</label>
-              <input id="waste" type="number" min="0" step="1" value="0" oninput="calc()">
+              <input id="waste" type="number" min="0" step="1" value="" oninput="calc()">
             </div>
           </div>
         </div>
@@ -229,15 +228,15 @@
         <div class="card" style="position:sticky;top:10px">
           <h2>תוצאות</h2>
           <div class="lbl">מחיר מכירה ליחידה</div>
-          <div class="big" id="final">-</div>
+          <div class="big" id="final">0.00 ₪</div>
           <div class="warn" id="warn"></div>
 
           <table class="calc-table" style="margin-top:12px">
-            <tr><td>חומרים ליחידה (כולל פחת)</td><td id="r-ing">-</td></tr>
-            <tr><td>עבודה ליחידה</td><td id="r-labor">-</td></tr>
-            <tr><td>חשמל ומים ליחידה</td><td id="r-fixed">-</td></tr>
-            <tr class="tot"><td>עלות ייצור ליחידה</td><td id="r-cost">-</td></tr>
-            <tr><td>עלות למנה שלמה</td><td id="r-batch">-</td></tr>
+            <tr><td>חומרים ליחידה (כולל פחת)</td><td id="r-ing">0.00 ₪</td></tr>
+            <tr><td>עבודה ליחידה</td><td id="r-labor">0.00 ₪</td></tr>
+            <tr><td>חשמל ומים ליחידה</td><td id="r-fixed">0.00 ₪</td></tr>
+            <tr class="tot"><td>עלות ייצור ליחידה</td><td id="r-cost">0.00 ₪</td></tr>
+            <tr><td>עלות למנה שלמה</td><td id="r-batch">0.00 ₪</td></tr>
           </table>
           <p class="hint">המחיר הוא עלות ייצור ליחידה כפול (1 + אחוז הרווח). לדוגמה: עלות 10 ₪ ורווח 40% נותנים מחיר 14 ₪.</p>
 
@@ -324,12 +323,12 @@
     <div class="card">
       <h2>תוצאות המארז</h2>
       <table class="calc-table">
-        <tr><td>עלות המוצרים במארז</td><td id="b-items">-</td></tr>
-        <tr><td>אריזה</td><td id="b-pack">-</td></tr>
-        <tr class="tot"><td>עלות המארז</td><td id="b-cost">-</td></tr>
+        <tr><td>עלות המוצרים במארז</td><td id="b-items">0.00 ₪</td></tr>
+        <tr><td>אריזה</td><td id="b-pack">0.00 ₪</td></tr>
+        <tr class="tot"><td>עלות המארז</td><td id="b-cost">0.00 ₪</td></tr>
       </table>
       <div class="lbl" style="margin-top:12px">מחיר מכירה למארז</div>
-      <div class="big" id="b-price">-</div>
+      <div class="big" id="b-price">0.00 ₪</div>
       <div class="btns">
         <button class="btn" id="bsavebtn" onclick="saveBundle()" disabled>שמירת המארז</button>
         <button class="btn danger" onclick="clearBundle()">ניקוי מארז</button>
@@ -407,13 +406,13 @@
       <label for="l-open" style="margin-top:10px">יתרת פתיחה (₪), היתרה בתחילת הפעילות</label>
       <input id="l-open" type="number" step="0.01" oninput="saveOpening(this.value)">
       <table class="calc-table" style="margin-top:10px">
-        <tr><td>הכנסות</td><td id="s-in">-</td></tr>
-        <tr><td>הוצאות</td><td id="s-out">-</td></tr>
-        <tr><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">-</td></tr>
-        <tr><td>מעשר</td><td id="s-tithe">-</td></tr>
-        <tr><td>משיכת בעלים</td><td id="s-draw">-</td></tr>
-        <tr><td>יתרת החודש (אחרי מעשר)</td><td id="s-balance">-</td></tr>
-        <tr class="tot"><td>יתרה מצטברת בסוף החודש</td><td id="s-cum">-</td></tr>
+        <tr><td>הכנסות</td><td id="s-in">0.00 ₪</td></tr>
+        <tr><td>הוצאות</td><td id="s-out">0.00 ₪</td></tr>
+        <tr><td>רווח (הכנסות פחות הוצאות)</td><td id="s-profit">0.00 ₪</td></tr>
+        <tr><td>מעשר</td><td id="s-tithe">0.00 ₪</td></tr>
+        <tr><td>משיכת בעלים</td><td id="s-draw">0.00 ₪</td></tr>
+        <tr><td>יתרת החודש (אחרי מעשר)</td><td id="s-balance">0.00 ₪</td></tr>
+        <tr class="tot"><td>יתרה מצטברת בסוף החודש</td><td id="s-cum">0.00 ₪</td></tr>
       </table>
       <div class="lbl" style="margin-top:12px">הוצאות לפי קטגוריה</div>
       <table class="calc-table" id="s-cats"></table>
@@ -448,7 +447,7 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
-const fmt =n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '-';
+const fmt =n => isFinite(n) ? n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₪' : '0.00 ₪';
 const num = id => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
