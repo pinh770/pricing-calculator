@@ -1,5 +1,5 @@
 // שירות מטמון בסיסי: מאפשר פתיחה של המחשבון גם בלי אינטרנט אחרי הביקור הראשון
-const CACHE = 'pricing-calc-v2';
+const CACHE = 'pricing-calc-v3';
 const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png', './manifest.json'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then(res => {
