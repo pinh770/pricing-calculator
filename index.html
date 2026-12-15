@@ -172,7 +172,7 @@
           <div class="row" style="margin-top:10px">
             <div>
               <label for="yield">כמות יחידות שיוצאות מהמנה</label>
-              <input id="yield" type="number" min="1" step="1" value="" oninput="calc()">
+              <input id="yield" type="number" min="1" step="any" value="" oninput="calc()">
             </div>
             <div>
               <label for="waste">יחידות פחת במנה (נשברו, נפסלו)</label>
@@ -550,7 +550,9 @@ function applyState(s){
   document.getElementById('ings').innerHTML = '';
   (s.ings || []).forEach(r => {
     // מוצרים ישנים נשמרו עם מחיר לק״ג בלבד: מתייחסים לזה כאריזה של 1000 גרם
+    const isUnit = v => ['g', 'ml', 'unit'].includes(v);
     if (r.length === 3) addIng(r[0], r[1], r[2], 1000, 'g');
+    else if (isUnit(r[2])) addIng(r[0], r[1], r[3], r[4], r[2]);
     else addIng(r[0], r[1], r[2], r[3], r[4]);
   });
 }
@@ -1079,6 +1081,18 @@ document.getElementById('l-open').value = openingBalance || '';
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   document.getElementById('l-date').value = today;
   document.getElementById('l-month').value = today.slice(0, 7);
+})();
+(function(){
+  const m = location.hash.match(/^#recipe=(.+)$/);
+  if (!m) return;
+  try {
+    const r = JSON.parse(decodeURIComponent(m[1]));
+    applyState({ pname: r.pname, yield: r.yield, waste: r.waste || '', mins: r.mins, ings: r.ings });
+    calc();
+    switchTab('calc');
+    saveProduct();
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch(e) {}
 })();
 </script>
 </body>
