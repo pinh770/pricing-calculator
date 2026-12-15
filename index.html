@@ -573,7 +573,13 @@ function loadProducts(){
     if (!Array.isArray(products)) products = [];
   } catch(e){ products = []; memOnly = true; }
 }
-function saveProduct(){
+function resetForm(){
+  ['pname','yield','waste','mins'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ings').innerHTML = '';
+  addIng();
+  calc();
+}
+function saveProduct(keepForm){
   if (!lastResult) return;
   const state = collectState();
   const name = (state.pname || '').trim() || 'ללא שם';
@@ -583,8 +589,9 @@ function saveProduct(){
   if (idx >= 0) { products[idx] = item; verb = 'עודכן'; } else products.push(item);
   persist();
   renderList();
-  document.getElementById('savestatus').textContent =
-    `${verb}: ${name} (עלות ייצור ליחידה ${fmt(lastResult.unitCost)})` + (memOnly ? ' - הדפדפן לא מאפשר שמירה, הרשימה תישמר רק עד סגירת הדף' : '');
+  const msg = `${verb}: ${name} (עלות ייצור ליחידה ${fmt(lastResult.unitCost)}, מחיר מכירה ${fmt(lastResult.final)})` + (memOnly ? ' - הדפדפן לא מאפשר שמירה, הרשימה תישמר רק עד סגירת הדף' : '');
+  if (keepForm !== true) resetForm();
+  document.getElementById('savestatus').textContent = msg;
 }
 function editProduct(i){
   applyState(products[i].state);
@@ -1226,7 +1233,7 @@ syncInit();
     applyState({ pname: r.pname, yield: r.yield, waste: r.waste || '', mins: r.mins, ings: r.ings });
     calc();
     switchTab('calc');
-    saveProduct();
+    saveProduct(true);
     history.replaceState(null, '', location.pathname + location.search);
   } catch(e) {}
 })();
