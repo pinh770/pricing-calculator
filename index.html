@@ -36,6 +36,11 @@
   .ing.head{font-size:.78rem;color:var(--muted);margin-bottom:6px}
   .brow{display:grid;grid-template-columns:1.6fr .8fr .8fr auto;gap:6px;align-items:end;margin-bottom:8px}
   .brow input,.brow select{padding:7px 8px}
+  .prow{display:grid;grid-template-columns:1fr 96px 44px;gap:8px;align-items:center;margin-bottom:8px}
+  .prow.phead{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .prow.phead>div:nth-child(2){text-align:center}
+  .prow input{min-width:0}
+  .prow .del{width:100%}
   .pcost{font-size:.9rem;color:var(--muted);padding-bottom:9px;white-space:nowrap}
   .del{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;color:var(--muted);font:inherit}
   .del:hover{color:var(--warn);border-color:var(--warn)}
@@ -352,16 +357,10 @@
 
   <!-- לשונית אריזות -->
   <div id="view-pack" class="hidden">
-    <div class="card tblc">
+    <div class="card">
       <h2>אריזות</h2>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr><th>שם האריזה</th><th class="num">מחיר (₪)</th><th></th></tr>
-          </thead>
-          <tbody id="packlist"></tbody>
-        </table>
-      </div>
+      <div class="prow phead"><div>שם האריזה</div><div>עלות (₪)</div><div></div></div>
+      <div id="packlist"></div>
       <div class="btns">
         <button class="btn ghost" onclick="addPack()">+ הוספת אריזה</button>
       </div>
@@ -626,11 +625,11 @@ function fillBPack(){
 }
 function renderPacks(){
   document.getElementById('packlist').innerHTML = packaging.map((p, i) => `
-    <tr>
-      <td><input value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)"></td>
-      <td class="num"><input type="number" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" style="text-align:center"></td>
-      <td><button class="del" onclick="removePack(${i})">✕</button></td>
-    </tr>`).join('') || '<tr><td colspan="3" class="empty">אין אריזות</td></tr>';
+    <div class="prow">
+      <input value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)">
+      <input type="number" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" style="text-align:center">
+      <button class="del" onclick="removePack(${i})">✕</button>
+    </div>`).join('') || '<div class="empty">אין אריזות</div>';
   fillBPack();
 }
 function addPack(){ packaging.push({ name: '', price: '' }); savePacks(); renderPacks(); }
