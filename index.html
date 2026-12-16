@@ -40,6 +40,7 @@
   .prow.phead{font-size:.78rem;color:var(--muted);margin-bottom:6px}
   .prow.phead>div:nth-child(2){text-align:center}
   .prow input{min-width:0}
+  .prow.pnew{grid-template-columns:1fr 96px}
   .prow .del{width:100%}
   .pcost{font-size:.9rem;color:var(--muted);padding-bottom:9px;white-space:nowrap}
   .del{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;color:var(--muted);font:inherit}
@@ -365,11 +366,17 @@
   <div id="view-pack" class="hidden">
     <div class="card">
       <h2>אריזות</h2>
-      <div class="prow phead"><div>שם האריזה</div><div>עלות (₪)</div><div></div></div>
-      <div id="packlist"></div>
-      <div class="btns">
-        <button class="btn ghost" onclick="addPack()">+ הוספת אריזה</button>
+      <div class="prow phead pnew"><div>שם האריזה</div><div>עלות (₪)</div></div>
+      <div class="prow pnew">
+        <input id="pk-name" enterkeyhint="next" onkeydown="packKey(event,'name')">
+        <input id="pk-price" type="number" inputmode="decimal" min="0" step="0.01" enterkeyhint="done" onkeydown="packKey(event,'price')" style="text-align:center">
       </div>
+      <div class="btns">
+        <button class="btn" onclick="savePack()">שמירת האריזה</button>
+      </div>
+      <div class="status" id="pk-status"></div>
+      <div class="prow phead" style="margin-top:14px"><div>האריזות השמורות</div><div></div><div></div></div>
+      <div id="packlist"></div>
       <p class="hint">מחיר האריזה מזינים לכל מארז. האריזות האלה מופיעות בלשונית "מארזים" לבחירה.</p>
     </div>
   </div>
@@ -641,13 +648,42 @@ function fillBPack(){
 function renderPacks(){
   document.getElementById('packlist').innerHTML = packaging.map((p, i) => `
     <div class="prow">
-      <input value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)">
-      <input type="number" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" style="text-align:center">
+      <input value="${esc(p.name)}" oninput="updatePack(${i},'name',this.value)" onkeydown="packRowKey(event)">
+      <input type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.price)}" oninput="updatePack(${i},'price',this.value)" onkeydown="packRowKey(event)" style="text-align:center">
       <button class="del" onclick="removePack(${i})">✕</button>
     </div>`).join('') || '<div class="empty">אין אריזות</div>';
   fillBPack();
 }
-function addPack(){ packaging.push({ name: '', price: '' }); savePacks(); renderPacks(); }
+function savePack(){
+  const nameEl = document.getElementById('pk-name'), priceEl = document.getElementById('pk-price');
+  const st = document.getElementById('pk-status');
+  const name = nameEl.value.trim();
+  const price = priceEl.value.trim();
+  if (!name) { st.textContent = 'כתבו שם לאריזה'; nameEl.focus(); return; }
+  if (price === '' || isNaN(parseFloat(price))) { st.textContent = 'כתבו עלות לאריזה'; priceEl.focus(); return; }
+  const idx = packaging.findIndex(p => p.name === name);
+  let verb = 'נוספה';
+  if (idx >= 0) { packaging[idx].price = price; verb = 'עודכנה'; } else packaging.push({ name, price });
+  savePacks();
+  renderPacks();
+  bcalc();
+  nameEl.value = '';
+  priceEl.value = '';
+  nameEl.focus();
+  st.textContent = `${verb}: ${name} (${price} ₪)`;
+}
+function packKey(e, which){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (which === 'name' && !document.getElementById('pk-price').value.trim()) document.getElementById('pk-price').focus();
+  else savePack();
+}
+function packRowKey(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  e.target.blur();
+  document.getElementById('pk-status').textContent = 'השינוי נשמר';
+}
 function updatePack(i, k, v){ packaging[i][k] = v; savePacks(); fillBPack(); bcalc(); }
 function removePack(i){ packaging.splice(i, 1); savePacks(); renderPacks(); bcalc(); }
 
