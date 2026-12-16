@@ -316,7 +316,7 @@
     <div class="card">
       <h2>הרכבת מארז</h2>
       <label for="bname">שם המארז</label>
-      <input id="bname" oninput="bcalc()">
+      <input id="bname" oninput="bcalc()" onkeydown="bundleKey(event)" enterkeyhint="done">
 
       <div class="sect">מוצרים במארז</div>
       <div class="brow" style="font-size:.78rem;color:var(--muted);margin:8px 0 6px">
@@ -696,7 +696,7 @@ function addBRow(name='', qty=''){
   d.className = 'brow';
   d.innerHTML = `
     <select onchange="bcalc()">${bOpts(name)}</select>
-    <input type="number" min="0" step="1" value="${esc(qty)}" oninput="bcalc()">
+    <input type="number" inputmode="numeric" min="0" step="1" value="${esc(qty)}" oninput="bcalc()" onkeydown="bundleKey(event)" enterkeyhint="done">
     <span class="pcost"></span>
     <button class="del" title="מחיקה" onclick="this.parentElement.remove();bcalc()">✕</button>`;
   document.getElementById('brows').appendChild(d);
@@ -769,7 +769,17 @@ function saveBundle(){
   if (idx >= 0) { bundles[idx] = item; verb = 'עודכן'; } else bundles.push(item);
   persistBundles();
   renderBundles();
-  document.getElementById('bstatus').textContent = `${verb}: ${name} (מחיר מכירה ${fmt(bLast.price)})`;
+  const msg = `${verb}: ${name} (מחיר מכירה ${fmt(bLast.price)})`;
+  applyBundle({ bname: '', rows: [], pack: '', mark: document.getElementById('bpackmark').checked, profit: document.getElementById('bprofit').value });
+  addBRow();
+  bcalc();
+  document.getElementById('bstatus').textContent = msg;
+}
+function bundleKey(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (bLast) saveBundle();
+  else document.getElementById('bstatus').textContent = 'בחרו מוצר וכמות לפני השמירה';
 }
 function editBundle(i){
   applyBundle(bundles[i].state);
