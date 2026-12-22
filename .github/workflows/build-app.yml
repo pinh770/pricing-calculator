@@ -1,13 +1,13 @@
-# בונה את גרסת ה-React (תיקייה app/) ושומר את התוצאה בתיקייה v2/
-# כך שגיטהב פייג'ס מגיש אותה בכתובת .../pricing-calculator/v2/
-name: Build React app (v2)
+# בונה את אפליקציית ה-React (תיקייה app/) ושומר את התוצאה בשורש הריפו,
+# כך שגיטהב פייג'ס מגיש אותה בכתובת הראשית. הגרסה הישנה נשמרת בתיקייה old/
+name: Build React app
 
 on:
   push:
     branches: [main]
     paths:
       - 'app/**'
-      - '.github/workflows/build-v2.yml'
+      - '.github/workflows/build-app.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: build-v2
+  group: build-app
   cancel-in-progress: false
 
 jobs:
@@ -39,15 +39,15 @@ jobs:
         working-directory: app
         run: npm run build
 
-      - name: Commit build output to v2/
+      - name: Commit build output to the site root
         run: |
-          rm -rf v2
-          cp -r app/dist v2
+          rm -rf assets
+          cp -r app/dist/. .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A v2 app/package-lock.json
+          git add -A assets index.html manifest.json icon-192.png icon-512.png app/package-lock.json
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -m "Build v2 from $(git rev-parse --short HEAD)"
+          git commit -m "Build app from $(git rev-parse --short HEAD)"
           git pull --rebase origin main
           git push origin HEAD:main
 
