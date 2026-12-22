@@ -52,6 +52,8 @@ export default function App() {
   const [form, setForm] = useState(init.form);
   const [remember, setRemember] = useState(init.remember);
   const [status, setStatus] = useState('');
+  // שם המוצר שנטען לעריכה: שמירה מעדכנת אותו גם אם שינו את השם
+  const [editing, setEditing] = useState(null);
   const [tab, setTab] = useState('calc');
   const [menu, setMenu] = useState(false);
 
@@ -78,13 +80,27 @@ export default function App() {
     state.ings = f.ings.map(r => [...r]);
     const name = (state.pname || '').trim() || 'ללא שם';
     const item = { name, state, res: c.result, savedAt: new Date().toISOString() };
-    const idx = data.products.findIndex(p => p.name === name);
+    const oldIdx = !keepForm && editing !== null ? data.products.findIndex(p => p.name === editing) : -1;
+    const sameIdx = data.products.findIndex(p => p.name === name);
+    if (oldIdx >= 0 && sameIdx >= 0 && sameIdx !== oldIdx) {
+      setStatus(`כבר קיים מוצר בשם ${name}. בחרו שם אחר.`);
+      return;
+    }
+    const idx = oldIdx >= 0 ? oldIdx : sameIdx;
     const verb = idx >= 0 ? 'עודכן' : 'נוסף';
     update('products', list => {
       const next = list.slice();
       if (idx >= 0) next[idx] = item; else next.push(item);
       return next;
     });
+    // שינוי שם: מעדכנים גם את המארזים שמשתמשים במוצר
+    if (oldIdx >= 0 && editing !== name) {
+      update('bundles', list => list.map(b => ({
+        ...b,
+        state: { ...b.state, rows: (b.state.rows || []).map(r => (r[0] === editing ? [name, r[1]] : r)) },
+      })));
+    }
+    setEditing(null);
     const msg = `${verb}: ${name} (עלות ייצור ליחידה ${fmt(c.result.unitCost)}, מחיר מכירה ${fmt(c.result.final)})` +
       (memOnly ? ' - הדפדפן לא מאפשר שמירה, הרשימה תישמר רק עד סגירת הדף' : '');
     if (keepForm !== true) setForm(resetForm);
@@ -94,11 +110,13 @@ export default function App() {
   const editProduct = i => {
     const p = data.products[i];
     setForm(f => applyState(f, p.state));
+    setEditing(p.name);
     setTab('calc');
     setStatus(`נטען לעריכה: ${p.name}. שמירה תעדכן את המוצר ברשימה.`);
   };
 
   const clearForm = () => {
+    setEditing(null);
     setForm(resetForm);
     setStatus('נתוני המוצר נוקו. ההגדרות הכלליות והמוצרים השמורים לא השתנו.');
   };

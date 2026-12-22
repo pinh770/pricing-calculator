@@ -8,6 +8,7 @@ export default function Products({ active, products, packs, bundles, update, rou
   const [pendingBDelete, setPendingBDelete] = useState(-1);
   const [b, setB] = useState(() => newBuilder());
   const [bstatus, setBstatus] = useState('');
+  const [bEditing, setBEditing] = useState(null); // שם המארז שנטען לעריכה
 
   useEffect(() => {
     if (active) { setPendingDelete(-1); setPendingBDelete(-1); }
@@ -35,7 +36,13 @@ export default function Products({ active, products, packs, bundles, update, rou
     const name = (b.bname || '').trim() || 'ללא שם';
     const state = { bname: b.bname, rows: b.rows, pack: b.pack, mark: b.mark, profit: b.profit };
     const item = { name, state, res: bc.result };
-    const idx = bundles.findIndex(x => x.name === name);
+    const oldIdx = bEditing !== null ? bundles.findIndex(x => x.name === bEditing) : -1;
+    const sameIdx = bundles.findIndex(x => x.name === name);
+    if (oldIdx >= 0 && sameIdx >= 0 && sameIdx !== oldIdx) {
+      setBstatus(`כבר קיים מארז בשם ${name}. בחרו שם אחר.`);
+      return;
+    }
+    const idx = oldIdx >= 0 ? oldIdx : sameIdx;
     const verb = idx >= 0 ? 'עודכן' : 'נוסף';
     update('bundles', list => {
       const next = list.slice();
@@ -43,6 +50,7 @@ export default function Products({ active, products, packs, bundles, update, rou
       return next;
     });
     setB(newBuilder(b.profit, b.mark));
+    setBEditing(null);
     setBstatus(`${verb}: ${name} (מחיר מכירה ${fmt(bc.result.price)})`);
   };
   const bundleKey = e => {
@@ -60,9 +68,10 @@ export default function Products({ active, products, packs, bundles, update, rou
       mark: !!s.mark,
       profit: s.profit !== undefined ? s.profit : 40,
     });
+    setBEditing(bundles[i].name);
     setBstatus(`נטען לעריכה: ${bundles[i].name}.`);
   };
-  const clearBundle = () => { setB(newBuilder()); setBstatus(''); };
+  const clearBundle = () => { setB(newBuilder()); setBEditing(null); setBstatus(''); };
 
   return (
     <div>
