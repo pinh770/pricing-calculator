@@ -627,7 +627,7 @@ function renderList(){
     </tr>`).join('');
   document.getElementById('storenote').textContent = memOnly
     ? 'שימו לב: הדפדפן לא מאפשר שמירה קבועה, ולכן הרשימה תיעלם בסגירת הדף.'
-    : 'הרשימה נשמרת בדפדפן הזה בלבד ואינה מסתנכרנת למכשירים אחרים.';
+    : 'הרשימה נשמרת בדפדפן הזה. כשמתחברים לסנכרון (בתפריט), היא מסתנכרנת גם למכשירים אחרים.';
 }
 
 /* ---------- אריזות ---------- */
@@ -700,6 +700,9 @@ function addBRow(name='', qty=''){
     <span class="pcost"></span>
     <button class="del" title="מחיקה" onclick="this.parentElement.remove();bcalc()">✕</button>`;
   document.getElementById('brows').appendChild(d);
+}
+function refreshBOptions(){
+  document.querySelectorAll('#brows .brow select').forEach(sel => { sel.innerHTML = bOpts(sel.value); });
 }
 function bcalc(){
   let itemsCost = 0;
@@ -832,7 +835,7 @@ function switchTab(t){
     document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
     document.getElementById('tab-' + k).classList.toggle('on', k === t);
   });
-  if (t === 'list') { pendingDelete = -1; renderList(); pendingBDelete = -1; fillBPack(); renderBundles(); bcalc(); }
+  if (t === 'list') { pendingDelete = -1; renderList(); pendingBDelete = -1; fillBPack(); renderBundles(); refreshBOptions(); bcalc(); }
   if (t === 'pack') renderPacks();
   if (t === 'quote') renderQuote();
   if (t === 'ledger') { pendingLedgerDelete = -1; renderLedger(); }
@@ -1189,7 +1192,7 @@ function syncApply(k, json){
   try { localStorage.setItem(ls, json); } catch(e){}
 }
 function syncRefresh(){
-  renderList(); renderPacks(); renderBundles(); bcalc(); renderLedger();
+  renderList(); renderPacks(); renderBundles(); refreshBOptions(); bcalc(); renderLedger();
 }
 function syncWrite(k){
   return fb.fs.setDoc(fb.ref, { [k]: syncLocal(k), ['t_' + k]: Date.now() }, { merge: true });

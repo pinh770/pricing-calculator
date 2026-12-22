@@ -93,7 +93,7 @@ export default function Products({ active, products, packs, bundles, update, rou
         <p className="hint">
           {memOnly
             ? 'שימו לב: הדפדפן לא מאפשר שמירה קבועה, ולכן הרשימה תיעלם בסגירת הדף.'
-            : 'הרשימה נשמרת בדפדפן הזה בלבד ואינה מסתנכרנת למכשירים אחרים.'}
+            : 'הרשימה נשמרת בדפדפן הזה. כשמתחברים לסנכרון (בתפריט), היא מסתנכרנת גם למכשירים אחרים.'}
         </p>
         <div className="btns">
           <button className="btn ghost" onClick={goCalc}>חזרה למחשבון</button>
