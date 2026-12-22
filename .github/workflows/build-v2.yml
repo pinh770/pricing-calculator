@@ -1,0 +1,58 @@
+# בונה את גרסת ה-React (תיקייה app/) ושומר את התוצאה בתיקייה v2/
+# כך שגיטהב פייג'ס מגיש אותה בכתובת .../pricing-calculator/v2/
+name: Build React app (v2)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: build-v2
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        working-directory: app
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Build
+        working-directory: app
+        run: npm run build
+
+      - name: Commit build output to v2/
+        run: |
+          rm -rf v2
+          cp -r app/dist v2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A v2 app/package-lock.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Build v2 from $(git rev-parse --short HEAD)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      # קומיט שנוצר על ידי Actions לא מפעיל לבד בנייה של פייג'ס, לכן מבקשים אותה
+      - name: Request GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
